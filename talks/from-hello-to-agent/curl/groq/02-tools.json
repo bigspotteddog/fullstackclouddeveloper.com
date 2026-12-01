@@ -1,0 +1,22 @@
+{
+  "model": "llama-3.3-70b-versatile",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a text file from the current directory and return its contents.",
+        "parameters": {
+          "type": "object",
+          "properties": {"path": {"type": "string", "description": "Relative file path"}},
+          "required": ["path"]
+        }
+      }
+    }
+  ],
+  "parallel_tool_calls": false,
+  "messages": [
+    {"role": "system", "content": "You are a helpful assistant. Look at files before answering questions about them."},
+    {"role": "user", "content": "what's in notes.txt?"}
+  ]
+}

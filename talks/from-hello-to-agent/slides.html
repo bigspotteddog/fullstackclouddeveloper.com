@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>From “Hello” to Agent</title>
+<meta name="description" content="Build an AI agent from scratch in eight copy-and-paste curl commands: from sending “hello” to tools, results and human approval. No code to write.">
+<meta property="og:type" content="article">
+<meta name="author" content="Joseph Cava">
+<meta property="article:author" content="Joseph Cava">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="og:title" content="From “Hello” to Agent (slides)">
+<meta property="og:description" content="Build an AI agent from scratch in eight copy-and-paste curl commands: from sending “hello” to tools, results and human approval. No code to write.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/talks/from-hello-to-agent/slides.html">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/talks/from-hello-to-agent/slides.html">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* ---------- viewer chrome ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0B111D; }
+body { font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; color: #1B2436; }
+#stage { position: fixed; inset: 0; }
+#deck { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+#hud { position: fixed; right: 16px; bottom: 14px; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; background: rgba(11,17,29,0.88); border: 1px solid #2E3B57; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 600 13px/1 'JetBrains Mono', Menlo, monospace; color: #B9C2D3; letter-spacing: 1px; user-select: none; z-index: 5; }
+#count { margin-right: 4px; }
+#hud button { background: none; border: 1px solid #2E3B57; color: #B9C2D3; font: inherit; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+#hud a { color: #B9C2D3; text-decoration: none; border: 1px solid #2E3B57; padding: 6px 10px; border-radius: 6px; display: inline-block; }
+#hud a:hover, #hud button:hover { border-color: #E8833A; color: #F0A066; }
+#progress { position: fixed; left: 0; bottom: 0; height: 4px; background: #E8833A; transition: width 300ms ease; z-index: 5; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(11,17,29,0.96); color: #D3D9E4; font: 17px/1.55 'Inter', Arial, sans-serif; padding: 20px 28px 52px; border-top: 2px solid #E8833A; display: none; z-index: 4; }
+#notes.open { display: block; }
+#notes b { color: #F0A066; font: 600 12px/1 'JetBrains Mono', Menlo, monospace; letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 10px; }
+
+/* ---------- slides ---------- */
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; padding: 128px; display: none; flex-direction: column; gap: 48px; background: #F5F2EA; color: #1B2436; overflow: hidden; }
+.slide.active { display: flex; }
+.slide aside { display: none; }
+.slide h1, .slide h2, .slide h3, .slide p, .slide ul, .slide ol { margin: 0; }
+.slide.dark { background: #121A2B; color: #F2EEE4; }
+.slide.accent { background: #E8833A; color: #121A2B; }
+.slide.bottom { justify-content: flex-end; }
+
+h1, h2, h3 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; }
+h1 { font-size: 120px; line-height: 1.04; font-weight: 700; letter-spacing: -2px; }
+h2 { font-size: 72px; line-height: 1.08; font-weight: 700; letter-spacing: -1px; }
+h3 { font-size: 36px; line-height: 1.2; font-weight: 600; }
+p { font-size: 32px; line-height: 1.4; }
+
+.eyebrow { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #A4471A; }
+.dark .eyebrow { color: #F0A066; }
+.accent .eyebrow { color: #121A2B; }
+
+.head { display: flex; flex-direction: column; gap: 16px; }
+.lead { font-size: 44px; line-height: 1.3; }
+.dark .lead { color: #D3D9E4; }
+.accent .lead { color: #121A2B; }
+.note { font-size: 28px; line-height: 1.4; color: #4A5263; max-width: 1400px; }
+.dark .note { color: #B9C2D3; }
+
+.mark { position: absolute; left: 128px; top: 128px; width: 160px; height: 12px; background: #E8833A; }
+.accent .mark { background: #121A2B; }
+
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; display: flex; flex-direction: column; gap: 12px; background: #FBF9F4; border: 2px solid #DDD5C4; border-radius: 20px; padding: 36px 40px; }
+.dark .card { background: #1C2740; border-color: #2E3B57; }
+.tag { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #A4471A; }
+.dark .tag { color: #F0A066; }
+.card-text { font-size: 28px; line-height: 1.4; color: #4A5263; }
+.dark .card-text { color: #B9C2D3; }
+
+.huge { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 260px; line-height: 0.9; font-weight: 700; letter-spacing: -8px; color: #F0A066; }
+.huge-label { font-size: 36px; line-height: 1.3; font-weight: 500; }
+.quote { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; line-height: 1.15; font-weight: 500; letter-spacing: -1px; }
+.split { display: flex; gap: 96px; align-items: center; flex: 1; }
+.split-l { display: flex; flex-direction: column; gap: 16px; width: 600px; flex: none; }
+.split-r { display: flex; flex-direction: column; gap: 32px; flex: 1; }
+.rule-l { border-left: 6px solid #E8833A; padding-left: 40px; }
+
+.list { font-size: 30px; line-height: 1.5; color: #4A5263; padding-left: 36px; }
+.dark .list { color: #B9C2D3; }
+
+/* loop diagram */
+.flow { display: flex; align-items: stretch; gap: 20px; }
+.node { flex: 1; display: flex; flex-direction: column; gap: 10px; background: #FBF9F4; border: 2px solid #DDD5C4; border-radius: 18px; padding: 32px; }
+.node-title { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; line-height: 1.1; font-weight: 700; }
+.node-text { font-size: 24px; line-height: 1.4; color: #4A5263; }
+.node.you { background: #121A2B; border-color: #121A2B; color: #F2EEE4; }
+.node.you .node-text { color: #B9C2D3; }
+.node.fn { border-color: #E8833A; border-width: 3px; }
+.arrow { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 600 22px/1.2 'JetBrains Mono', monospace; color: #4A5263; flex: none; width: 150px; text-align: center; align-self: center; }
+.arrow::after { content: "→"; font: 700 48px/1 'Space Grotesk', Arial, sans-serif; color: #E8833A; }
+.repeat { font: 600 30px/1.3 'JetBrains Mono', monospace; color: #A4471A; }
+
+/* eight steps */
+.eight { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; flex: 1; }
+.grp { border-radius: 20px; padding: 36px 40px; display: flex; flex-direction: column; gap: 18px; }
+.grp h3 { font-size: 44px; }
+.grp ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.grp li { font-size: 28px; line-height: 1.35; display: flex; gap: 18px; }
+.grp li b { font: 600 24px/1.6 'JetBrains Mono', monospace; color: #A4471A; flex: none; }
+.g1 { background: #FBF9F4; border: 2px solid #DDD5C4; }
+.g2 { background: #FBE6D6; border: 2px solid #F0A066; }
+.g3 { background: #121A2B; color: #F2EEE4; }
+.g3 li b, .g3 .tag { color: #F0A066; }
+.grp .tag { font-size: 22px; }
+
+/* code + terminal */
+pre, .term { margin: 0; background: #121A2B; color: #E9E4D8; border-radius: 20px; padding: 32px 0; font: 400 30px/1.5 'JetBrains Mono', Menlo, monospace; font-variant-ligatures: none; overflow: hidden; }
+.dark pre, .dark .term { background: #0B111D; border: 2px solid #2E3B57; }
+pre span { display: block; padding: 0 40px; white-space: pre; }
+pre .c { opacity: .38; }
+pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
+.term { padding: 44px 52px; font-size: 34px; white-space: pre-wrap; color: #B9C2D3; }
+.term .p { color: #F0A066; font-weight: 600; }
+.term .u { color: #F2EEE4; font-weight: 600; }
+.term .t { color: #8C97AB; }
+.term .ask { color: #F2EEE4; background: rgba(232,131,58,.18); padding: 2px 8px; border-radius: 6px; }
+.code-split { display: flex; gap: 80px; flex: 1; align-items: center; }
+.code-l { width: 620px; flex: none; display: flex; flex-direction: column; gap: 28px; }
+.code-r { flex: 1; min-width: 0; }
+.code-l .lead { font-size: 38px; }
+.dots { display: flex; gap: 10px; margin-top: 4px; }
+.dots i { width: 44px; height: 8px; border-radius: 4px; background: #DDD5C4; }
+.dark .dots i { background: #2E3B57; }
+.dots i.on { background: #E8833A; }
+.example { font: 600 20px/1 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #8C97AB; margin-left: 32px; }
+.inline { font-family: 'JetBrains Mono', monospace; font-size: .9em; }
+
+/* map */
+.map { display: flex; flex-direction: column; gap: 24px; }
+.band { border-radius: 20px; padding: 30px 44px; display: grid; grid-template-columns: 160px 1fr; gap: 32px; align-items: center; }
+.band .n { font: 700 56px/1 'Space Grotesk', Arial, sans-serif; }
+.band h3 { font-size: 44px; }
+.band p { font-size: 28px; line-height: 1.4; color: #4A5263; margin-top: 6px; }
+.b1 { background: #FBF9F4; border: 2px solid #DDD5C4; }
+.b2 { background: #FBE6D6; border: 2px solid #F0A066; }
+.b3 { background: #121A2B; color: #F2EEE4; }
+.b3 p { color: #B9C2D3; } .b3 .n { color: #F0A066; }
+
+/* framework mapping */
+.maps { display: flex; flex-direction: column; gap: 22px; }
+.mp { display: flex; flex-direction: column; gap: 4px; padding-bottom: 20px; border-bottom: 1px solid #DDD5C4; }
+.mp:last-child { border-bottom: none; }
+.mp b { font: 600 22px/1.3 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #A4471A; }
+.mp span { font-size: 28px; line-height: 1.35; }
+
+.steps { display: flex; flex-direction: column; gap: 28px; }
+.st { display: flex; gap: 32px; align-items: baseline; }
+.st-num { font: 600 28px/1 'JetBrains Mono', monospace; color: #F0A066; min-width: 56px; }
+.st-text { font-size: 44px; line-height: 1.25; font-weight: 500; }
+
+.slide-url { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; font-weight: 600; color: #F0A066; }
+.license { position: absolute; left: 128px; bottom: 48px; font-size: 24px; line-height: 1.3; color: #8C97AB; }
+.license a { color: #B9C2D3; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.slide.active .rise { animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+@media (prefers-reduced-motion: reduce) { .slide.active .rise { animation: none; } }
+
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: none; }
+  #hud, #progress, #notes { display: none !important; }
+  #stage { position: static; }
+  #deck { position: static; transform: none !important; width: 1920px; height: auto; }
+  .slide { position: relative; display: flex !important; page-break-after: always; break-after: page; }
+  .slide .rise { animation: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<!-- 1 -->
+<section class="slide dark bottom">
+<div class="mark"></div>
+<div class="head">
+<p class="eyebrow rise">How to start building agents</p>
+<h1 class="rise" style="--i:1; font-size:160px;">From “hello” to agent</h1>
+</div>
+<p class="lead rise" style="--i:2;">Eight curl commands. Copy one, paste it, read the reply. Nothing to install.</p>
+<aside>This talk builds an agent from nothing, and you don’t write a line of code. Every step is one curl command you paste into a terminal. Each command holds the whole conversation, so you can see exactly what the model sees. By the end you’ll have done by hand what every agent framework does in a loop. If the demo fails, each step has a slide with an example reply.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+<div class="head">
+<p class="eyebrow">The whole idea</p>
+<h2>An agent is a loop</h2>
+</div>
+<p class="lead rise">The word makes it sound harder than it is. Everything else builds on this.</p>
+<div class="flow rise" style="--i:1;">
+<div class="node you"><p class="node-title">You</p><p class="node-text">Ask for something.</p></div>
+<div class="arrow">message</div>
+<div class="node"><p class="node-title">Model</p><p class="node-text">Answers, or asks for an action.</p></div>
+<div class="arrow">“run this”</div>
+<div class="node fn"><p class="node-title">Your function</p><p class="node-text">Your code does the work.</p></div>
+<div class="arrow">result</div>
+<div class="node"><p class="node-title">Model</p><p class="node-text">Reads the result and decides again.</p></div>
+</div>
+<p class="repeat rise" style="--i:2;">↻ repeat until the model is done</p>
+<p class="note rise" style="--i:3;">Today, you play “your function.” By hand, one paste at a time.</p>
+<aside>An agent is a loop. You send the model a message. It can answer, or it can ask to run one of your functions. You run it, send back the result, and it decides again. That’s it. Today we won’t write the loop; we’ll be the loop, by pasting each request ourselves.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+<div class="head">
+<p class="eyebrow">The path</p>
+<h2>Eight pastes, three stages</h2>
+</div>
+<div class="eight">
+<div class="grp g1 rise" style="--i:1;"><p class="tag">Steps 1–4</p><h3>A chatbot</h3><ol><li><b>01</b>Say hello.</li><li><b>02</b>Tell it your name, then ask.</li><li><b>03</b>Send the history, so it remembers.</li><li><b>04</b>Add a system prompt.</li></ol></div>
+<div class="grp g2 rise" style="--i:2;"><p class="tag">Steps 5–7</p><h3>An agent</h3><ol><li><b>05</b>Ask for something it can’t do.</li><li><b>06</b>Give it a tool.</li><li><b>07</b>Send back the tool’s result.</li></ol></div>
+<div class="grp g3 rise" style="--i:3;"><p class="tag">Step 8</p><h3>One you can trust</h3><ol><li><b>08</b>Say no. A person approves what matters.</li></ol></div>
+</div>
+<aside>Here’s the path. Steps one to four give you a chatbot: it talks, remembers and follows instructions. Steps five to seven make it an agent: it asks for an action and reads the result. Step eight is what makes it safe to run. Each step is one paste, and each one changes only a few lines from the one before.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Setup</p>
+<h2>A terminal and a key</h2>
+</div>
+<div class="code-split">
+<div class="code-l">
+<p class="lead rise">Every step is one command. Copy it, paste it, read the JSON that comes back.</p>
+<p class="note rise" style="--i:1;">curl ships with macOS, Linux and Windows. Use WSL or Git Bash on Windows; PowerShell quotes differently.</p>
+<p class="note rise" style="--i:2;">No API budget? The same eight pastes for Groq’s free tier are in <span class="inline" style="color:#F0A066;">curl/paste/groq/</span>.</p>
+</div>
+<div class="code-r rise" style="--i:3;">
+<pre><span>export ANTHROPIC_API_KEY=sk-ant-...</span><span> </span><span class="c"># then paste step 1</span></pre>
+</div>
+</div>
+<aside>One key and a terminal. Get a key from the Claude Console. We use curl because it hides nothing: every request and every reply is plain JSON. All eight commands are on the walkthrough page, ready to copy. If anyone has jq installed, adding “| jq” to the end pretty-prints the reply. Mention the Groq folder for anyone without an API budget. Before the talk: export the key and run all eight once.</aside>
+</section>
+
+<!-- 5 · step 1 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 1</p>
+<div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h2>Say hello</h2>
+<p class="lead">One request: your key, a model and a list of messages.</p>
+<p class="note">The first four lines never change. From here on, only the JSON after <span class="inline">-d</span> does.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span class="c">curl https://api.anthropic.com/v1/messages \</span><span class="c">  -H "content-type: application/json" \</span><span class="c">  -H "x-api-key: $ANTHROPIC_API_KEY" \</span><span class="c">  -H "anthropic-version: 2026-10-21" \</span><span class="a">  -d '{</span><span class="a">    "model": "claude-opus-5-5",</span><span class="a">    "max_tokens": 1024,</span><span class="a">    "messages": [</span><span class="a">      {"role": "user", "content": "hello"}</span><span class="a">    ]</span><span class="a">  }'</span></pre>
+</div>
+</div>
+<aside>This is the whole API: one POST with your key, a model name and a list of messages. The headers are the same for every step today, so I’ve dimmed them. Watch the messages list: it’s the only thing that really changes for the next three steps.</aside>
+</section>
+
+<!-- 6 · step 1 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 1 · The reply<span class="example">Example, trimmed</span></p>
+<h2>The reply is a list of blocks</h2>
+</div>
+<div class="term rise">"content": [
+  {"type": "text",
+   "text": <span class="ask">"Hello! How can I help you today?"</span>}
+],
+"stop_reason": <span class="ask">"end_turn"</span>,
+"usage": {"input_tokens": 8, "output_tokens": 12}</div>
+<p class="note rise" style="--i:1;"><b>content</b> holds the answer. <b>stop_reason</b> says why it stopped. <b>usage</b> is what you pay for.</p>
+<aside>Read the JSON together. content is a list of blocks, not a string; today they’re text blocks, and at step six a different kind shows up. stop_reason end_turn means it’s finished talking. usage counts tokens, which is what you pay for. You may also see a thinking block; ignore it for now. Replies vary, so don’t expect these exact words.</aside>
+</section>
+
+<!-- 7 · step 2 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 2</p>
+<div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h2>Tell it your name, then ask</h2>
+<p class="lead">Two pastes. Each has one message.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span class="c"># paste 1</span><span class="c">"messages": [</span><span class="a">  {"role": "user", "content": "my name is Sam"}</span><span class="c">]</span><span> </span><span class="c"># paste 2</span><span class="c">"messages": [</span><span class="a">  {"role": "user", "content": "what is my name?"}</span><span class="c">]</span></pre>
+</div>
+</div>
+<aside>Same command twice, with a different message each time. First tell it your name. Then, in a second request, ask for it. Ask the room what they expect.</aside>
+</section>
+
+<!-- 8 · step 2 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 2 · The replies<span class="example">Example, trimmed</span></p>
+<h2>It forgets you immediately</h2>
+</div>
+<div class="term rise"><span class="t"># paste 1</span>
+"text": "Nice to meet you, Sam! What can I help you with?"
+<span class="t"># paste 2</span>
+"text": <span class="ask">"I don't know your name. You haven't told me."</span></div>
+<p class="note rise" style="--i:1;">The model keeps nothing between calls. Each request stands alone.</p>
+<aside>It doesn’t know. This surprises people: the model has no memory between requests. Each call only sees what you send in that call. So how does any chatbot remember anything? Next slide.</aside>
+</section>
+
+<!-- 9 · step 3 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 3</p>
+<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+<h2>Send the history, so it remembers</h2>
+<p class="lead">You write its earlier reply yourself.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span class="c">"messages": [</span><span class="a">  {"role": "user",</span><span class="a">   "content": "my name is Sam"},</span><span class="a">  {"role": "assistant",</span><span class="a">   "content": "Nice to meet you, Sam."},</span><span class="c">  {"role": "user",</span><span class="c">   "content": "what is my name?"}</span><span class="c">]</span></pre>
+</div>
+</div>
+<aside>One request, three messages: what you said, what it said, and your question. And notice: you typed the assistant’s line. The model didn’t say those exact words; you wrote them, and it will accept them as its own. That’s how every chat app works: it keeps the list and resends it.</aside>
+</section>
+
+<!-- 10 · step 3 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 3 · The reply<span class="example">Example, trimmed</span></p>
+<h2>“Memory” is the list you send</h2>
+</div>
+<div class="term rise">"text": <span class="ask">"Your name is Sam."</span></div>
+<p class="note rise" style="--i:1;">You resend the whole conversation every turn, and you pay for all of it every time. That’s why long conversations get slow and expensive.</p>
+<aside>Now it knows. The model’s “memory” is the messages list, nothing more. Worth saying out loud: you resend everything every turn, which is why context size and cost matter in real agents.</aside>
+</section>
+
+<!-- 11 · step 4 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 4</p>
+<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+<h2>Add a system prompt</h2>
+<p class="lead">Who it is and how it behaves, outside the messages.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span class="c">"model": "claude-opus-5-5",</span><span class="c">"max_tokens": 1024,</span><span class="a">"system": "Talk like a pirate.</span><span class="a">  Keep every answer to one sentence.",</span><span class="c">"messages": [</span><span class="c">  {"role": "user", "content": "my name is Sam"},</span><span class="c">  {"role": "assistant", "content": "Nice..."},</span><span class="c">  {"role": "user", "content": "what is my name?"}</span><span class="c">]</span></pre>
+</div>
+</div>
+<aside>The system prompt is one more field. It sits outside the conversation and applies to every turn. The pirate is just to make the change obvious; in real work it’s the agent’s job description and rules. (The real command has it on one line; it’s split here to fit.)</aside>
+</section>
+
+<!-- 12 · step 4 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 4 · The reply<span class="example">Example, trimmed</span></p>
+<h2>Same conversation, new behaviour</h2>
+</div>
+<div class="term rise">"text": <span class="ask">"Arr, ye be Sam, matey!"</span></div>
+<p class="note rise" style="--i:1;">Steps 1–4 are a chatbot. It talks, remembers and follows instructions. It can’t act.</p>
+<aside>Same three messages, different answer. That’s a chatbot: everything up to here. Everything after this slide is what makes it an agent.</aside>
+</section>
+
+<!-- 13 · step 5 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 5</p>
+<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+<h2>Ask for something it can’t do</h2>
+<p class="lead">Tell it to look at files. Then ask about one.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span class="a">"system": "Look at files before</span><span class="a">  answering questions about them.",</span><span class="c">"messages": [</span><span class="a">  {"role": "user",</span><span class="a">   "content": "what is in notes.txt?"}</span><span class="c">]</span></pre>
+</div>
+</div>
+<aside>A new conversation. The system prompt says look at files first, and we ask about a file. It has no way to look.</aside>
+</section>
+
+<!-- 14 · step 5 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 5 · The reply<span class="example">Example, trimmed</span></p>
+<h2>It knows what to do. It can’t do it.</h2>
+</div>
+<div class="term rise">"text": <span class="ask">"I can't open files from here. If you paste</span>
+<span class="ask">the contents, I'll take a look."</span>,
+"stop_reason": "end_turn"</div>
+<p class="note rise" style="--i:1;">This is where most chatbots stop.</p>
+<aside>It wants to help, but it can’t reach the file. The model lives on a server; your files are on your machine. The next step gives it a way to ask.</aside>
+</section>
+
+<!-- 15 · step 6 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 6</p>
+<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+<h2>Give it a tool</h2>
+<p class="lead">A name, a description and the arguments it takes.</p>
+<p class="note">The model reads the description to decide when to use it.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span class="c">"system": "Look at files before ...",</span><span class="a">"tools": [{</span><span class="a">  "name": "read_file",</span><span class="a">  "description": "Read a text file</span><span class="a">    and return its contents.",</span><span class="a">  "input_schema": {</span><span class="a">    "type": "object",</span><span class="a">    "properties": {</span><span class="a">      "path": {"type": "string"}},</span><span class="a">    "required": ["path"]}}],</span><span class="c">"messages": [ ...same question... ]</span></pre>
+</div>
+</div>
+<aside>Same request, plus a tools list. We describe a function: its name, what it does, and its arguments as a JSON schema. There’s no code behind it. No read_file exists anywhere. We’re just telling the model it may ask for one.</aside>
+</section>
+
+<!-- 16 · step 6 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 6 · The reply<span class="example">Example, trimmed</span></p>
+<h2>The model asks. Nothing happens.</h2>
+</div>
+<div class="term rise">"content": [
+  {"type": <span class="ask">"tool_use"</span>, "id": "toolu_01...",
+   "name": "read_file",
+   "input": {"path": "notes.txt"}}
+],
+"stop_reason": <span class="ask">"tool_use"</span></div>
+<p class="note rise" style="--i:1;">A tool request is just another block. <b>The model proposes. You decide what happens next.</b></p>
+<aside>No text this time. The reply holds a tool_use block naming the function and its argument, and stop_reason says tool_use: “I stopped because I want you to run this.” Nothing ran. That’s the most important idea in the talk: the model can only ask. Whatever happens next is up to your code. Today, your code is you.</aside>
+</section>
+
+<!-- 17 · step 7 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 7</p>
+<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+<h2>Send back the result</h2>
+<p class="lead">Add its request to the history, then your result with the same id.</p>
+<p class="note">You are the code now. Nobody read a file. You wrote what it “contained.”</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:26px;"><span class="c">"system": ..., "tools": [ ...read_file... ],</span><span class="c">"messages": [</span><span class="c">  {"role": "user",</span><span class="c">   "content": "what is in notes.txt?"},</span><span class="a">  {"role": "assistant", "content": [</span><span class="a">    {"type": "tool_use", "id": "toolu_01",</span><span class="a">     "name": "read_file",</span><span class="a">     "input": {"path": "notes.txt"}}]},</span><span class="a">  {"role": "user", "content": [</span><span class="a">    {"type": "tool_result",</span><span class="a">     "tool_use_id": "toolu_01",</span><span class="a">     "content": "Rehearse the talk. Check</span><span class="a">       the Wi-Fi. Bring an HDMI adapter."}]}</span><span class="c">]</span></pre>
+</div>
+</div>
+<aside>Two new messages. First, the model’s tool request, written into the history as an assistant message, just like the name in step three. Then the result, as a user message carrying the same id, so the model knows which request it answers. We made up the id, toolu_01; in a real loop you’d copy it from the reply. And the file contents? Made up too. No file was read. (The real command has the result on one line.)</aside>
+</section>
+
+<!-- 18 · step 7 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 7 · The reply<span class="example">Example, trimmed</span></p>
+<h2>It answers from what you sent</h2>
+</div>
+<div class="term rise">"text": <span class="ask">"It's a talk prep list: rehearse, check the</span>
+<span class="ask">Wi-Fi and bring an HDMI adapter."</span>,
+"stop_reason": "end_turn"</div>
+<p class="note rise" style="--i:1;">You just did one turn of the loop by hand. <b>That’s what an agent is.</b> It also believes whatever a tool returns.</p>
+<aside>It answers using our made-up file. Two lessons. One: that’s the agent loop. Send, read stop_reason, run the tool, send the result, repeat until it stops asking. You just did one turn by hand. Two: the model trusted our result completely. Whatever your tools return becomes what the model believes, so be careful what they return, especially anything from the web or from users.</aside>
+</section>
+
+<!-- 19 · step 8 code -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Step 8</p>
+<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+<h2>Say no</h2>
+<p class="lead">Same request. This time you decline instead of running the tool.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:26px;"><span class="c">"messages": [</span><span class="c">  {"role": "user",</span><span class="c">   "content": "what is in notes.txt?"},</span><span class="c">  {"role": "assistant", "content": [</span><span class="c">    {"type": "tool_use", "id": "toolu_01",</span><span class="c">     "name": "read_file",</span><span class="c">     "input": {"path": "notes.txt"}}]},</span><span class="c">  {"role": "user", "content": [</span><span class="c">    {"type": "tool_result",</span><span class="c">     "tool_use_id": "toolu_01",</span><span class="a">     "content": "The user declined</span><span class="a">       to share this file."}]}</span><span class="c">]</span></pre>
+</div>
+</div>
+<aside>One line changes. Instead of the file, the result says the user declined. That’s human approval: before your code runs a tool, a person says yes or no, and either way the answer goes back to the model.</aside>
+</section>
+
+<!-- 20 · step 8 run -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Step 8 · The reply<span class="example">Example, trimmed</span></p>
+<h2>“No” is an answer it can work with</h2>
+</div>
+<div class="term rise">"text": <span class="ask">"I can't see notes.txt because access was declined.</span>
+<span class="ask">If you paste the contents here, I'll summarize them."</span></div>
+<p class="note rise" style="--i:1;">A declined action isn’t an error. <b>The step people skip, and the one that matters most.</b></p>
+<aside>It adapts. A “no” doesn’t crash anything; it’s just another result. Reading a file is harmless, but the moment your tools write, delete, send or deploy, this is the step that matters. In my own work this is the whole principle: autonomous execution, not autonomous approval.</aside>
+</section>
+
+<!-- 21 · you were the loop -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">What you just did</p>
+<h2>You were the loop</h2>
+</div>
+<div class="steps">
+<div class="st rise" style="--i:1;"><span class="st-num">01</span><span class="st-text">Send the messages.</span></div>
+<div class="st rise" style="--i:2;"><span class="st-num">02</span><span class="st-text">Read <span class="inline" style="color:#F0A066;">stop_reason</span>. If it’s <span class="inline" style="color:#F0A066;">end_turn</span>, you’re done.</span></div>
+<div class="st rise" style="--i:3;"><span class="st-num">03</span><span class="st-text">If it’s <span class="inline" style="color:#F0A066;">tool_use</span>, ask a person, then run the tool or say no.</span></div>
+<div class="st rise" style="--i:4;"><span class="st-num">04</span><span class="st-text">Add the request and the result to the messages. Go to 01.</span></div>
+</div>
+<p class="note rise" style="--i:5;">Do that in code, with a limit on rounds, and you’ve built an agent.</p>
+<aside>Here’s everything you did, as four rules. Do these in code, in a loop, and add a cap on how many rounds it can run so a confused model can’t spin forever. That’s an agent. The framework you’ll use later does exactly this.</aside>
+</section>
+
+<!-- 22 · let code do the pasting -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l">
+<p class="eyebrow">Next</p>
+<h2>Let code do the pasting</h2>
+<p class="lead">The same four rules, in bash, with a real <span class="inline">read_file</span>.</p>
+<p class="note"><span class="inline">curl/step1.sh</span> to <span class="inline">step8.sh</span> build it up a few lines at a time. About 60 lines in all.</p>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span>for ((i = 1; i &lt;= 10; i++)); do</span><span>  ask; remember</span><span>  [ "$(stop_reason)" = tool_use ] || break</span><span>  path=$(tool_arg path)</span><span>  read -r -p "allow read_file $path? " ok</span><span>  if [ "$ok" = y ]; then</span><span>    read_file "$path" | answer</span><span>  else</span><span>    echo "The user declined." | answer</span><span>  fi</span><span>done</span></pre>
+</div>
+</div>
+<aside>For people who want to go further: the curl folder has the same journey as eight bash scripts. ask is the curl command you’ve been pasting. remember adds the reply to the messages, answer sends a tool result back, and the for loop is the cap. This is the finished agent from step8.sh. It reads real files, and asks you before each one.</aside>
+</section>
+
+<!-- 23 · map -->
+<section class="slide">
+<div class="head">
+<p class="eyebrow">What you just built</p>
+<h2>Three things in one loop</h2>
+</div>
+<div class="map">
+<div class="band b1 rise" style="--i:1;"><div class="n">1–4</div><div><h3>A chatbot</h3><p>It talks, remembers the conversation and follows instructions.</p></div></div>
+<div class="band b2 rise" style="--i:2;"><div class="n">5–7</div><div><h3>An agent</h3><p>It asks for actions, reads the results and decides what to do next.</p></div></div>
+<div class="band b3 rise" style="--i:3;"><div class="n">8</div><div><h3>One you can trust</h3><p>It stops, and a person approves what matters.</p></div></div>
+</div>
+<p class="note rise" style="--i:4;">Autonomous execution, not autonomous approval.</p>
+<aside>Recap. Chatbot, agent, trustworthy agent. The difference between the second and third is one question to a person, and it’s the one I’d never ship without.</aside>
+</section>
+
+<!-- 24 · route before you loop (AlwaysBuilt) -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l" style="width:680px;">
+<p class="eyebrow">Next · from AlwaysBuilt</p>
+<h2>Route before you loop</h2>
+<p class="lead">Not every request needs every tool, the longest instructions and the biggest model.</p>
+<p class="note">Add one small, cheap call first that decides what kind of request this is. Then run the same loop with only what that request needs.</p>
+</div>
+<div class="code-r rise">
+<pre><span class="a">kind=$(classify "$msg")   # one small call</span><span> </span><span class="a">case "$kind" in</span><span class="a">  question) fresh read-only.json  ;;</span><span class="a">  change)   fresh read-write.json ;;</span><span class="a">esac</span><span> </span><span class="c"># each file sets its own model,</span><span class="c"># tools and instructions</span><span class="c"># ...then the same loop</span></pre>
+</div>
+</div>
+<aside>This is the personal part. In AlwaysBuilt, the development environment I’m building, every chat message goes through an intent router before the agent loop starts. One small classification call decides what kind of request it is: observe, edit, create, debug, API work or a platform question. It also decides how hard it is: easy, mid or heavy. That choice picks the tools, the instructions and the model. A question about the page gets a fast, cheap model and read-only tools. Building a whole app gets the strongest model and the full tool set. In paste terms: one extra request to a small model, and its answer decides which system prompt and tools list go in the next one.</aside>
+</section>
+
+<!-- 25 · what the router taught me -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">What AlwaysBuilt’s router taught me</p>
+<h2>The router is the easy part to get wrong</h2>
+</div>
+<div class="cards">
+<div class="card rise" style="--i:1;"><p class="tag">Route on what it is</p><h3>Not on keywords</h3><p class="card-text">“Build a Jira clone with auth” went to the backend route on 26 of 26 turns, because of the word “auth.” No design guidance ever shipped. Each route now says what it’s for, what it’s <em>not</em> for, and gives examples.</p></div>
+<div class="card rise" style="--i:2;"><p class="tag">Test it like code</p><h3>Real requests are the test cases</h3><p class="card-text">Every misroute became a test. I changed the route descriptions until every case was classified correctly, and the tests keep it that way.</p></div>
+<div class="card rise" style="--i:3;"><p class="tag">Rules go in code</p><h3>The model classifies. Code decides.</h3><p class="card-text">Anything that changes the page gets at least the mid-tier model, whatever the classifier says. If the classifier is down, it says so instead of guessing.</p></div>
+</div>
+<aside>Three lessons from running it. First, the Jira clone: my own wire logs showed 26 of 26 turns of a “Jira clone with auth” build routed to the backend skill, so the design guidance never reached the model. The fix wasn’t more keywords; it was describing each route by what it’s for, what it’s not for, and examples. Second, the router is code, so it gets tests: real misrouted requests became test cases. Third, keep hard rules out of the prompt. The model classifies; code enforces floors, like “anything that edits the page gets at least the mid-tier model.” And there’s no keyword fallback: if the classifier is unreachable, the user sees “try again,” not a silent guess.</aside>
+</section>
+
+<!-- 26 · next: python -->
+<section class="slide">
+<div class="code-split">
+<div class="code-l" style="width:640px;">
+<p class="eyebrow">Next: the same loop in Python</p>
+<h2 style="font-size:64px;">Same loop, real code</h2>
+<div class="maps">
+<div class="mp"><b>The messages you pasted</b><span>become a list: <span class="inline">messages = []</span></span></div>
+<div class="mp"><b>Each paste</b><span>becomes <span class="inline">client.messages.create(...)</span></span></div>
+<div class="mp"><b>The result you wrote</b><span>becomes a <span class="inline">tool_result</span> your code appends</span></div>
+</div>
+</div>
+<div class="code-r rise">
+<pre style="font-size:28px;"><span>while True:</span><span>    reply = client.messages.create(</span><span>        model="claude-opus-5-5",</span><span>        max_tokens=4096, tools=TOOLS,</span><span>        messages=messages)</span><span>    messages.append({"role": "assistant",</span><span>                     "content": reply.content})</span><span>    if reply.stop_reason != "tool_use":</span><span>        break</span><span>    messages.append(run_tools(reply))</span></pre>
+</div>
+</div>
+<aside>Once you’ve pasted the loop by hand, every SDK reads the same way. The JSON you pasted is the same JSON the SDK sends. The steps folder has all eight steps in Python with Anthropic’s SDK, steps-groq has them for Groq, and step9-router.py is a working version of the router. Anthropic’s SDK also has a tool runner that writes this loop for you; it makes much more sense after you’ve been the loop yourself.</aside>
+</section>
+
+<!-- 27 · try it -->
+<section class="slide dark">
+<div class="head">
+<p class="eyebrow">Try it this week</p>
+<h2>Be the loop once</h2>
+</div>
+<div class="steps">
+<div class="st rise" style="--i:1;"><span class="st-num">01</span><span class="st-text">Paste all eight. It takes ten minutes.</span></div>
+<div class="st rise" style="--i:2;"><span class="st-num">02</span><span class="st-text">In step 7, send back something untrue. Watch it believe you.</span></div>
+<div class="st rise" style="--i:3;"><span class="st-num">03</span><span class="st-text">Run step8.sh, and let code do the pasting on a real file.</span></div>
+</div>
+<aside>Three exercises. The first takes ten minutes and you’ll never be confused by agent frameworks again. The second is the security lesson you’ll remember: change the tool result to something false, and the model treats it as true. The third is the bridge to real code. Share the link here.</aside>
+</section>
+
+<!-- 28 · close -->
+<section class="slide dark bottom">
+<div class="mark"></div>
+<h1 class="rise" style="font-size:104px;">An agent is a loop, a function and a human who says yes.</h1>
+<p class="lead rise" style="--i:1;">Start with “hello.” You’re eight pastes away.</p>
+<p class="slide-url rise" style="--i:2;">fullstackclouddeveloper.com/talks/from-hello-to-agent</p>
+<p class="license">© 2026 Joseph Cava. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+<aside>Close and take questions. If people want the longer story of how this scales to a fleet of agents with XP discipline, point them to The Agent Drives, I Navigate.</aside>
+</section>
+
+</div></div>
+
+<div id="progress"></div>
+<div id="notes"><b>Speaker notes</b><div id="notes-text"></div></div>
+<div id="hud"><span id="count"></span><a href="./" title="Read the walkthrough">Walkthrough</a><a href="carousel.pdf" title="The eight steps as a 12-page carousel (PDF)">Carousel</a><button id="btn-notes" title="Toggle speaker notes (N)">Notes</button><button id="btn-full" title="Fullscreen (F)">Full</button></div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var deck = document.getElementById('deck');
+  var count = document.getElementById('count');
+  var progress = document.getElementById('progress');
+  var notes = document.getElementById('notes');
+  var notesText = document.getElementById('notes-text');
+  var current = 0;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    deck.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+
+  function show(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    count.textContent = (current + 1) + ' / ' + slides.length;
+    progress.style.width = ((current + 1) / slides.length * 100) + '%';
+    var aside = slides[current].querySelector('aside');
+    notesText.textContent = aside ? aside.textContent : '';
+    if (location.hash !== '#' + (current + 1)) history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  function fromHash() {
+    var n = parseInt(location.hash.slice(1), 10);
+    return isNaN(n) ? 0 : n - 1;
+  }
+
+  function toggleNotes() { notes.classList.toggle('open'); }
+  function toggleFull() {
+    if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+        e.preventDefault(); show(current + 1); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+        e.preventDefault(); show(current - 1); break;
+      case 'Home': show(0); break;
+      case 'End': show(slides.length - 1); break;
+      case 'n': case 'N': toggleNotes(); break;
+      case 'f': case 'F': toggleFull(); break;
+    }
+  });
+
+  document.getElementById('stage').addEventListener('click', function (e) {
+    if (e.target.closest('a')) return;
+    if (e.clientX < window.innerWidth / 3) show(current - 1); else show(current + 1);
+  });
+
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
+    tx = null;
+  });
+
+  document.getElementById('btn-notes').addEventListener('click', function (e) { e.stopPropagation(); toggleNotes(); });
+  document.getElementById('btn-full').addEventListener('click', function (e) { e.stopPropagation(); toggleFull(); });
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function () { show(fromHash()); });
+
+  fit();
+  slides[0].classList.add('active');
+  show(fromHash());
+})();
+</script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

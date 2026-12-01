@@ -1,0 +1,7 @@
+{
+  "model": "claude-opus-5-5",
+  "max_tokens": 4096,
+  "messages": [
+    {"role": "user", "content": "hello"}
+  ]
+}

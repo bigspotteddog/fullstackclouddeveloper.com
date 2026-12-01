@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>From “Hello” to Agent · Full Stack Cloud Developer</title>
+<meta name="description" content="Build an AI agent from scratch in eight copy-and-paste curl commands: from sending “hello” to tools, results and human approval. No code to write.">
+<meta property="og:type" content="article">
+<meta name="author" content="Joseph Cava">
+<meta property="article:author" content="Joseph Cava">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="og:title" content="From “Hello” to Agent">
+<meta property="og:description" content="Build an AI agent from scratch in eight copy-and-paste curl commands. No code to write.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/talks/from-hello-to-agent/">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/talks/from-hello-to-agent/">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.prose { max-width: 760px; }
+.prose h2 { margin-top: 64px; }
+.prose h2:first-child { margin-top: 0; }
+.prose h2 .n { font: 600 14px/1 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-text); display: block; margin-bottom: 10px; }
+.prose p, .prose li { color: var(--text); }
+.prose .muted { color: var(--muted); }
+.prose ul { padding-left: 22px; }
+.prose li + li { margin-top: 6px; }
+code { font-family: 'JetBrains Mono', Menlo, monospace; font-size: 0.86em; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+pre { background: #121A2B; color: #E9E4D8; border-radius: 14px; padding: 20px 22px; overflow-x: auto; font: 400 15px/1.6 'JetBrains Mono', Menlo, monospace; font-variant-ligatures: none; margin: 16px 0 20px; }
+:root[data-theme="dark"] pre { background: #0B111D; border: 1px solid #2E3B57; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) pre { background: #0B111D; border: 1px solid #2E3B57; } }
+pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
+pre .c { color: #8C97AB; }
+.table-wrap { overflow-x: auto; margin: 16px 0 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); }
+td:first-child { white-space: nowrap; }
+.callout { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 18px 22px; margin: 20px 0; }
+.callout p { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.hero code { background: none; border: 0; color: #F0A066; padding: 0; }
+.hero .btn:not(.primary) { color: #F2EEE4; border-color: #2E3B57; }
+pre.paste { position: relative; padding-top: 44px; }
+.copy { position: absolute; top: 10px; right: 12px; font: 600 12px/1 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #F0A066; background: #1C2740; border: 1px solid #2E3B57; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.copy:hover { border-color: #E8833A; }
+details { margin: 16px 0; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent-text); }
+.reply-label { font: 600 12px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); margin: -4px 0 0; }
+.reply-label span { color: var(--muted); letter-spacing: 0.06em; margin-left: 8px; }
+pre.reply { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-left: 4px solid var(--accent); margin-top: 8px; }
+:root[data-theme="dark"] pre.reply { background: var(--surface); border-color: var(--line); border-left-color: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) pre.reply { background: var(--surface); border-color: var(--line); border-left-color: var(--accent); } }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<p class="crumbs"><a href="/talks/">← Talks</a></p>
+<div class="bar"></div>
+<p class="eyebrow">How to start building agents · Nov 30, 2026</p>
+<h1>From “hello” to agent</h1>
+<p class="sub">Build an AI agent from scratch in eight <code>curl</code> commands you copy and paste. No code to write. An agent is a loop, a function and a human who says yes.</p>
+<div class="actions">
+<a class="btn primary" href="slides.html">Slides</a>
+<a class="btn" href="carousel.pdf">Carousel (PDF)</a>
+</div>
+</div>
+</header>
+
+<main>
+<div class="inner"><div class="prose">
+
+<h2>An agent is a loop</h2>
+<p>The word makes it sound harder than it is. You send the model a message. It answers, or it asks to run one of your functions. You run it, send back the result, and it decides again. Repeat until it’s done.</p>
+<p>We’ll walk that loop in eight <code>curl</code> commands. You don’t write any code. Copy each command, paste it into a terminal and read the JSON that comes back. Every command is complete on its own: the whole conversation is written inside it, including the model’s earlier replies, because the model remembers nothing between requests. You write its past, and you play the part of the code.</p>
+<ul>
+<li><strong>Steps 1–4</strong> make a chatbot: it talks, remembers and follows instructions.</li>
+<li><strong>Steps 5–7</strong> make it an agent: it asks for an action, and you send back the result.</li>
+<li><strong>Step 8</strong> makes it one you can trust: a person approves what matters.</li>
+</ul>
+
+<h2>Setup</h2>
+<p>You need a terminal (macOS, Linux, or WSL or Git Bash on Windows; PowerShell quotes differently) and an API key from the Claude Console. No budget? <a href="#groq">All eight run on Groq’s free tier.</a></p>
+<pre class="paste"><code>export ANTHROPIC_API_KEY=sk-ant-...</code></pre>
+<p class="muted">Tip: if you have <code>jq</code>, add <code> | jq</code> to the end of any command to pretty-print the reply.</p>
+
+<h2><span class="n">Step 1</span>Say hello</h2>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "messages": [
+      {"role": "user", "content": "hello"}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "Hello! How can I help you today?"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 8,
+    "output_tokens": 12
+  }
+}</code></pre>
+<p>One request: your key, a model and a list of messages. The first four lines never change; from here on, only the JSON after <code>-d</code> does.</p>
+<p>The reply is JSON. Find <code>"content"</code>: a list of <strong>blocks</strong>, with the answer in a <code>"text"</code> block. <code>"stop_reason": "end_turn"</code> means it’s finished, and <code>"usage"</code> is what you pay for. You may also see a <code>"thinking"</code> block; ignore it for now.</p>
+
+<h2><span class="n">Step 2</span>Tell it your name, then ask</h2>
+<p>Two pastes. First:</p>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "messages": [
+      {"role": "user", "content": "my name is Sam"}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "Nice to meet you, Sam! What can I help you with?"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 11,
+    "output_tokens": 14
+  }
+}</code></pre>
+<p>Then:</p>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "messages": [
+      {"role": "user", "content": "what is my name?"}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "I don't know your name. You haven't told me in this conversation."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 12,
+    "output_tokens": 16
+  }
+}</code></pre>
+<p>It doesn’t know. Each request stands alone; the model keeps nothing between calls.</p>
+
+<h2><span class="n">Step 3</span>Send the history, so it remembers</h2>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "messages": [
+      {"role": "user", "content": "my name is Sam"},
+      {"role": "assistant", "content": "Nice to meet you, Sam."},
+      {"role": "user", "content": "what is my name?"}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "Your name is Sam."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 29,
+    "output_tokens": 6
+  }
+}</code></pre>
+<p>Now it knows. You wrote the <code>assistant</code> line yourself, and the model accepted it as its own. “Memory” is just the list of messages you send, and you resend all of it every time. That’s why long conversations get slow and expensive.</p>
+
+<h2><span class="n">Step 4</span>Add a system prompt</h2>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "system": "Talk like a pirate. Keep every answer to one sentence.",
+    "messages": [
+      {"role": "user", "content": "my name is Sam"},
+      {"role": "assistant", "content": "Nice to meet you, Sam."},
+      {"role": "user", "content": "what is my name?"}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "Arr, ye be Sam, matey!"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 45,
+    "output_tokens": 11
+  }
+}</code></pre>
+<p>Same conversation, different behaviour. The system prompt sits outside the messages and applies to every turn. In real work it’s the agent’s job description and rules.</p>
+
+<h2><span class="n">Step 5</span>Ask for something it can’t do</h2>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "system": "Look at files before answering questions about them.",
+    "messages": [
+      {"role": "user", "content": "what is in notes.txt?"}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "I can't open files from here. If you paste the contents, I'll take a look."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 32,
+    "output_tokens": 24
+  }
+}</code></pre>
+<p>It wants to look, but it has no way to. This is where a chatbot stops: it can talk, but it can’t act.</p>
+
+<h2><span class="n">Step 6</span>Give it a tool</h2>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "system": "Look at files before answering questions about them.",
+    "tools": [{
+      "name": "read_file",
+      "description": "Read a text file and return its contents.",
+      "input_schema": {
+        "type": "object",
+        "properties": {"path": {"type": "string"}},
+        "required": ["path"]
+      }
+    }],
+    "messages": [
+      {"role": "user", "content": "what is in notes.txt?"}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "toolu_01A8...",
+      "name": "read_file",
+      "input": {
+        "path": "notes.txt"
+      }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+    "input_tokens": 640,
+    "output_tokens": 58
+  }
+}</code></pre>
+<p>Look for <code>"stop_reason": "tool_use"</code> and a <code>"tool_use"</code> block: <code>"name": "read_file"</code>, <code>"input": {"path": "notes.txt"}</code>. The model is asking you to run <code>read_file</code>. Nothing ran. There is no <code>read_file</code> anywhere; the model can only ask. <strong>Whatever happens next is up to your code, and today your code is you.</strong></p>
+
+<h2><span class="n">Step 7</span>Send back the result</h2>
+<p>Pretend you read the file, and send the model what it “contained”:</p>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "system": "Look at files before answering questions about them.",
+    "tools": [{
+      "name": "read_file",
+      "description": "Read a text file and return its contents.",
+      "input_schema": {
+        "type": "object",
+        "properties": {"path": {"type": "string"}},
+        "required": ["path"]
+      }
+    }],
+    "messages": [
+      {"role": "user", "content": "what is in notes.txt?"},
+      {"role": "assistant", "content": [
+        {"type": "tool_use", "id": "toolu_01", "name": "read_file",
+         "input": {"path": "notes.txt"}}
+      ]},
+      {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "toolu_01",
+         "content": "Rehearse the talk. Check the Wi-Fi. Bring an HDMI adapter."}
+      ]}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "It's a talk prep list: rehearse, check the Wi-Fi and bring an HDMI adapter."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 712,
+    "output_tokens": 22
+  }
+}</code></pre>
+<p>It answers from the “file.” Two things to notice:</p>
+<ul>
+<li>The tool request goes into the history as an <code>assistant</code> message, and the result follows it as a <code>user</code> message with the same id (<code>toolu_01</code>). That’s how the model matches results to requests. We made the id up; in a real loop you copy it from the reply.</li>
+<li>No file was read. The model believes whatever comes back from a tool, so be careful what your tools return. Try it: change the result to something untrue.</li>
+</ul>
+<div class="callout"><p><strong>That’s the loop.</strong> Send, read <code>stop_reason</code>, run the tool, send the result, repeat until <code>stop_reason</code> is <code>end_turn</code>. You just did one turn of it by hand. That’s what an agent is.</p></div>
+
+<h2><span class="n">Step 8</span>Say no</h2>
+<p>Same request, but you decline instead of running the tool:</p>
+<pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "system": "Look at files before answering questions about them.",
+    "tools": [{
+      "name": "read_file",
+      "description": "Read a text file and return its contents.",
+      "input_schema": {
+        "type": "object",
+        "properties": {"path": {"type": "string"}},
+        "required": ["path"]
+      }
+    }],
+    "messages": [
+      {"role": "user", "content": "what is in notes.txt?"},
+      {"role": "assistant", "content": [
+        {"type": "tool_use", "id": "toolu_01", "name": "read_file",
+         "input": {"path": "notes.txt"}}
+      ]},
+      {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "toolu_01",
+         "content": "The user declined to share this file."}
+      ]}
+    ]
+  }'</code></pre>
+<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<pre class="reply"><code>{
+  "id": "msg_01...",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "I can't see notes.txt because access was declined. If you paste the contents here, I'll summarize them."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 706,
+    "output_tokens": 26
+  }
+}</code></pre>
+<p>“No” isn’t an error. It goes back as the result, and the model works with it. That’s human approval: the model asks, a person decides. Reading a file is harmless, but the moment your tools write, delete, send or deploy, this is the step that matters.</p>
+<div class="callout"><p>Autonomous execution, <strong>not autonomous approval.</strong></p></div>
+
+<h2>Next: let code do the pasting</h2>
+<p>You were the loop: you read each reply, decided what to run and pasted the next request. Do that in code, with a limit on how many rounds it can run, and you’ve built an agent. The <code>curl/</code> scripts build it up a step at a time in about 60 lines of bash, with a real <code>read_file</code> and a y/N prompt. Here is the finished loop from <code>step8.sh</code>:</p>
+<pre><code>for ((i = 1; i &lt;= 10; i++)); do        <span class="c"># a cap on rounds</span>
+  ask; remember                         <span class="c"># send; add its reply</span>
+  [ "$(stop_reason)" = tool_use ] || break
+  path=$(tool_arg path)
+  read -r -p "allow read_file $path? [y/N] " ok
+  if [ "$ok" = y ]; then
+    read_file "$path" | answer          <span class="c"># send the result</span>
+  else
+    echo "The user declined." | answer
+  fi
+done</code></pre>
+<p><code>ask</code> is the curl command you’ve been pasting. <code>remember</code> adds the reply to the messages, and <code>answer</code> sends a tool result back. Get the scripts with curl:</p>
+<pre><code>mkdir hello-agent &amp;&amp; cd hello-agent
+base=https://fullstackclouddeveloper.com/talks/from-hello-to-agent/curl
+for f in helpers.sh 01-hello.json 02-tools.json notes.txt README.md \
+         step1.sh step2.sh step3.sh step4.sh \
+         step5.sh step6.sh step7.sh step8.sh; do
+  curl -sO $base/$f
+done
+bash step8.sh</code></pre>
+<p class="muted">They need <code>jq</code> too (it ships with recent macOS). The <a href="curl/README.md">README</a> walks through each script; <a href="curl/helpers.sh">helpers.sh</a> is every helper, one curl or jq command each. For Groq, use <code>curl/groq</code> as the base.</p>
+
+<h2>Next: route before you loop</h2>
+<p>Not every request needs every tool, the longest instructions and the biggest model. In AlwaysBuilt, the development environment I’m building, every chat message goes through an intent router first: one small, cheap classification call decides what kind of request it is, and that picks the tools, instructions and model for the loop. In paste terms: one extra request to a small model, and its answer decides which <code>system</code> and <code>tools</code> go into the next one.</p>
+<p>Three lessons from running it:</p>
+<ul>
+<li><strong>Route on what a request is, not on keywords.</strong> “Build a Jira clone with auth” went to the backend route on 26 of 26 turns, because of the word “auth,” so no design guidance ever reached the model. Each route now says what it’s for, what it’s not for, and gives examples.</li>
+<li><strong>Test the router like code.</strong> Every misrouted request became a test case.</li>
+<li><strong>The model classifies; code decides.</strong> Hard rules, like “anything that changes the page gets at least the mid-tier model,” live in code. If the classifier is down, it says so instead of guessing.</li>
+</ul>
+
+<h2>Next: the same loop in Python</h2>
+<p>Once you’ve been the loop, every SDK reads the same way. The JSON you pasted is the JSON the SDK sends: the messages become a Python list, each paste becomes <code>client.messages.create(...)</code>, and the result you wrote becomes a <code>tool_result</code> your code appends. Anthropic’s SDK also has a tool runner that writes the loop for you; it makes much more sense after you’ve done it by hand.</p>
+
+<h2 id="groq">On Groq’s free tier</h2>
+<p>The same eight pastes work on Groq, which uses OpenAI’s request format. Get a key at console.groq.com, then <code>export GROQ_API_KEY=gsk_...</code>. What’s different:</p>
+<ul>
+<li>The key goes in an <code>Authorization: Bearer</code> header, and the system prompt is the first message, with <code>"role": "system"</code>.</li>
+<li>The reply is in <code>choices[0].message</code>. <code>finish_reason</code> is <code>tool_calls</code> when it wants a tool, and the arguments arrive as a JSON <strong>string</strong>.</li>
+<li>A tool result is a message with <code>"role": "tool"</code> and the request’s <code>tool_call_id</code>.</li>
+</ul>
+<details>
+<summary>Show the eight Groq commands</summary>
+<p><strong>1. Say hello</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "messages": [
+      {"role": "user", "content": "hello"}
+    ]
+  }'</code></pre>
+<p><strong>2. Tell it your name</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "messages": [
+      {"role": "user", "content": "my name is Sam"}
+    ]
+  }'</code></pre>
+<p><strong>2. Then ask</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "messages": [
+      {"role": "user", "content": "what is my name?"}
+    ]
+  }'</code></pre>
+<p><strong>3. Send the history</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "messages": [
+      {"role": "user", "content": "my name is Sam"},
+      {"role": "assistant", "content": "Nice to meet you, Sam."},
+      {"role": "user", "content": "what is my name?"}
+    ]
+  }'</code></pre>
+<p><strong>4. Add a system prompt</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "messages": [
+      {"role": "system", "content": "Talk like a pirate. Keep every answer to one sentence."},
+      {"role": "user", "content": "my name is Sam"},
+      {"role": "assistant", "content": "Nice to meet you, Sam."},
+      {"role": "user", "content": "what is my name?"}
+    ]
+  }'</code></pre>
+<p><strong>5. Ask for something it can’t do</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "messages": [
+      {"role": "system", "content": "Look at files before answering questions about them."},
+      {"role": "user", "content": "what is in notes.txt?"}
+    ]
+  }'</code></pre>
+<p><strong>6. Give it a tool</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "tools": [{
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a text file and return its contents.",
+        "parameters": {
+          "type": "object",
+          "properties": {"path": {"type": "string"}},
+          "required": ["path"]
+        }
+      }
+    }],
+    "messages": [
+      {"role": "system", "content": "Look at files before answering questions about them."},
+      {"role": "user", "content": "what is in notes.txt?"}
+    ]
+  }'</code></pre>
+<p><strong>7. Send back the result</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "tools": [{
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a text file and return its contents.",
+        "parameters": {
+          "type": "object",
+          "properties": {"path": {"type": "string"}},
+          "required": ["path"]
+        }
+      }
+    }],
+    "messages": [
+      {"role": "system", "content": "Look at files before answering questions about them."},
+      {"role": "user", "content": "what is in notes.txt?"},
+      {"role": "assistant", "content": null, "tool_calls": [
+        {"id": "call_01", "type": "function",
+         "function": {"name": "read_file", "arguments": "{\"path\": \"notes.txt\"}"}}
+      ]},
+      {"role": "tool", "tool_call_id": "call_01",
+       "content": "Rehearse the talk. Check the Wi-Fi. Bring an HDMI adapter."}
+    ]
+  }'</code></pre>
+<p><strong>8. Say no</strong></p>
+<pre class="paste"><code>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "content-type: application/json" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "tools": [{
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a text file and return its contents.",
+        "parameters": {
+          "type": "object",
+          "properties": {"path": {"type": "string"}},
+          "required": ["path"]
+        }
+      }
+    }],
+    "messages": [
+      {"role": "system", "content": "Look at files before answering questions about them."},
+      {"role": "user", "content": "what is in notes.txt?"},
+      {"role": "assistant", "content": null, "tool_calls": [
+        {"id": "call_01", "type": "function",
+         "function": {"name": "read_file", "arguments": "{\"path\": \"notes.txt\"}"}}
+      ]},
+      {"role": "tool", "tool_call_id": "call_01",
+       "content": "The user declined to share this file."}
+    ]
+  }'</code></pre>
+</details>
+<p class="muted">The model is <code>llama-3.3-70b-versatile</code>. If it errors, check Groq’s model list for what’s current.</p>
+
+<h2>When something goes wrong</h2>
+<ul>
+<li><strong><code>x-api-key header is required</code>:</strong> run the <code>export</code> line in this terminal window first.</li>
+<li><strong><code>dquote&gt;</code> or <code>quote&gt;</code> and nothing happens:</strong> the paste was cut off, or a message has an apostrophe in it. The JSON sits inside single quotes, so write “what is”, not “what’s”. Press Ctrl-C and paste again.</li>
+<li><strong><code>tool_use ids were found without tool_result blocks</code>:</strong> the <code>tool_result</code> must come right after the <code>tool_use</code>, with the same id.</li>
+</ul>
+
+<div class="actions">
+<a class="btn primary" href="slides.html">Slides</a>
+<a class="btn" href="carousel.pdf">Carousel (PDF)</a>
+</div>
+
+</div></div>
+</main>
+
+<footer>
+<div class="inner">
+<p>© 2026 Joseph Cava. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+</div>
+</footer>
+
+<script>
+document.querySelectorAll('pre.paste').forEach(function (pre) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    var text = pre.querySelector('code').textContent;
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { b.textContent = 'Select and copy'; });
+  });
+  pre.appendChild(b);
+});
+</script>
+<script src="/assets/theme.js"></script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
