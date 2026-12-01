@@ -71,7 +71,7 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
 <p class="sub">Build an AI agent from scratch in eight <code>curl</code> commands you copy and paste. No code to write. An agent is a loop, a function and a human who says yes.</p>
 <div class="actions">
 <a class="btn primary" href="slides.html">Slides</a>
-<a class="btn" href="carousel.pdf">Carousel (PDF)</a>
+<a class="btn" href="carousel.pdf" data-goatcounter-click="hello-to-agent/carousel/walkthrough-top" data-goatcounter-title="Carousel PDF (walkthrough, top)">Carousel (PDF)</a>
 </div>
 </div>
 </header>
@@ -486,7 +486,7 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
   fi
 done</code></pre>
 <p><code>ask</code> is the curl command you’ve been pasting. <code>remember</code> adds the reply to the messages, and <code>answer</code> sends a tool result back. To run it, paste this. It downloads the scripts into a new folder with curl, then starts the agent with bash:</p>
-<pre class="paste"><code>mkdir hello-agent &amp;&amp; cd hello-agent
+<pre class="paste" data-copy="run-the-scripts"><code>mkdir hello-agent &amp;&amp; cd hello-agent
 base=https://fullstackclouddeveloper.com/talks/from-hello-to-agent/curl
 for f in helpers.sh 01-hello.json 02-tools.json notes.txt README.md \
          step1.sh step2.sh step3.sh step4.sh \
@@ -676,7 +676,7 @@ bash step8.sh</code></pre>
 
 <div class="actions">
 <a class="btn primary" href="slides.html">Slides</a>
-<a class="btn" href="carousel.pdf">Carousel (PDF)</a>
+<a class="btn" href="carousel.pdf" data-goatcounter-click="hello-to-agent/carousel/walkthrough-bottom" data-goatcounter-title="Carousel PDF (walkthrough, bottom)">Carousel (PDF)</a>
 </div>
 
 </div></div>
@@ -689,10 +689,33 @@ bash step8.sh</code></pre>
 </footer>
 
 <script>
-document.querySelectorAll('pre.paste').forEach(function (pre) {
+// Name each copy button for click counting by the step it belongs to,
+// e.g. "step-3", "step-2-a" and "step-2-b", or "groq-step-6".
+function copyBase(pre) {
+  if (pre.dataset.copy) return pre.dataset.copy;
+  var groq = pre.closest('details') ? 'groq-' : '';
+  for (var el = pre.previousElementSibling; el; el = el.previousElementSibling) {
+    if (groq && el.tagName === 'P' && /^\d+/.test(el.textContent)) return groq + 'step-' + el.textContent.match(/^\d+/)[0];
+    if (!groq && el.tagName === 'H2') {
+      var n = el.querySelector('.n');
+      return (n ? n.textContent : el.textContent).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+  }
+  return groq + 'setup';
+}
+var pres = Array.prototype.slice.call(document.querySelectorAll('pre.paste'));
+var bases = pres.map(copyBase), total = {}, seen = {};
+bases.forEach(function (k) { total[k] = (total[k] || 0) + 1; });
+pres.forEach(function (pre, i) {
+  var k = bases[i];
+  seen[k] = (seen[k] || 0) + 1;
+  var label = total[k] > 1 ? k + '-' + String.fromCharCode(96 + seen[k]) : k;
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
   b.addEventListener('click', function () {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: 'hello-to-agent/copy/' + label, title: 'Copy: ' + label, event: true });
+    }
     var text = pre.querySelector('code').textContent;
     var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { b.textContent = 'Select and copy'; });
