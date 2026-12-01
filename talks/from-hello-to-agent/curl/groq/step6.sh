@@ -10,8 +10,8 @@ while read -r -p "you> " msg && [ -n "$msg" ]; do
   say "$msg"; ask; remember
 
   if [ "$(stop_reason)" = tool_use ]; then
-    path=$(tool_arg path)
-    read_file "$path" | answer   # you wrote the function; run it
+    file=$(tool_arg path)
+    read_file "$file" | answer   # you wrote the function; run it
     ask; remember
     if [ "$(stop_reason)" = tool_use ]; then
       echo "(it wants to run another tool; step 7 handles that)"

@@ -29,14 +29,14 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011Cha9zUmZcbJiSCC66Ax99",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "text",
@@ -45,15 +45,18 @@ What comes back (an example, pretty-printed and trimmed; your words and numbers 
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 8,
-    "output_tokens": 12
+    "input_tokens": 10,
+    "output_tokens": 13
   }
 }
 ```
 
 The reply is JSON. Find `"content"`: a list of blocks, with your answer in a `"text"` block.
 `"stop_reason": "end_turn"` means it's finished. `"usage"` is what you pay for.
-You may also see a `"thinking"` block; ignore it for now.
+Some replies also start with a `"thinking"` block: the model's private reasoning, empty here, with a long `"signature"`.
+Skip past it to the `"text"` block.
+
+The `%` at the end of the reply is zsh pointing out that the reply has no newline. It's not part of the JSON.
 
 ## 2. Tell it your name, then ask
 
@@ -73,24 +76,24 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA2EytrhduTDprRDh5W",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "text",
-      "text": "Nice to meet you, Sam! What can I help you with?"
+      "text": "Nice to meet you, Sam! What can I help you with today?"
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 11,
-    "output_tokens": 14
+    "input_tokens": 14,
+    "output_tokens": 22
   }
 }
 ```
@@ -111,24 +114,29 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA3eo9WKnByTeTYzR8f",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "I don't know your name. You haven't told me in this conversation."
+      "text": "I don't know your name. I can't see any personal information about you, and you haven't mentioned it in our conversation. If you'd like to tell me, I'm happy to use it while we chat."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 12,
-    "output_tokens": 16
+    "input_tokens": 13,
+    "output_tokens": 76
   }
 }
 ```
@@ -153,24 +161,29 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA4xhgTDjVzepMSP2Ve",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "Your name is Sam."
+      "text": "Your name is Sam. You told me just a moment ago."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 29,
-    "output_tokens": 6
+    "input_tokens": 35,
+    "output_tokens": 26
   }
 }
 ```
@@ -197,29 +210,35 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA6nKfWoUvSsK9kRfDr",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "Arr, ye be Sam, matey!"
+      "text": "Arr, yer name be Sam, matey, and beggin' yer pardon fer forgettin' me pirate tongue in me last reply!"
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 45,
-    "output_tokens": 11
+    "input_tokens": 57,
+    "output_tokens": 262
   }
 }
 ```
 
 Same conversation, different behaviour. The system prompt sits outside the messages and applies to every turn.
+When we ran it, it even apologized for not talking like a pirate in its last reply: the one you wrote.
 
 ## 5. Ask for something it can't do
 
@@ -238,24 +257,29 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA8b6Hp11Vkhi9f4q1n",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "I can't open files from here. If you paste the contents, I'll take a look."
+      "text": "I don't see a file called **notes.txt** in our conversation, and I don't have a way to open files on your computer or system, so I can't tell you what's in it.\n\nTo share it with me, you can:\n- **Paste the contents** directly into the chat, or\n- **Upload/attach the file**, if your interface supports attachments.\n\nThen I can summarize it, answer questions about it, or help edit it."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 32,
-    "output_tokens": 24
+    "input_tokens": 30,
+    "output_tokens": 187
   }
 }
 ```
@@ -288,18 +312,18 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA9fdQjsc3fyeLxgkLH",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "tool_use",
-      "id": "toolu_01A8...",
+      "id": "toolu_01VE4tmoZSytaj6iivmsZxN5",
       "name": "read_file",
       "input": {
         "path": "notes.txt"
@@ -308,8 +332,8 @@ What comes back (an example, pretty-printed and trimmed; your words and numbers 
   ],
   "stop_reason": "tool_use",
   "usage": {
-    "input_tokens": 640,
-    "output_tokens": 58
+    "input_tokens": 388,
+    "output_tokens": 51
   }
 }
 ```
@@ -353,24 +377,24 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaAC47L51ho4KL7112W6",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "text",
-      "text": "It's a talk prep list: rehearse, check the Wi-Fi and bring an HDMI adapter."
+      "text": "notes.txt is a short to-do list with three items:\n\n1. Rehearse the talk.\n2. Check the Wi-Fi.\n3. Bring an HDMI adapter."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 712,
-    "output_tokens": 22
+    "input_tokens": 476,
+    "output_tokens": 59
   }
 }
 ```
@@ -420,24 +444,29 @@ curl https://api.anthropic.com/v1/messages \
   }'
 ```
 
-What comes back (an example, pretty-printed and trimmed; your words and numbers will differ):
+What came back when we ran it (pretty-printed and trimmed; your words and numbers will differ):
 
 ```json
 {
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaAH2DN8wvTeXAih5U56",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "I can't see notes.txt because access was declined. If you paste the contents here, I'll summarize them."
+      "text": "I couldn't read notes.txt because access to that file was declined, so I can't tell you what's in it.\n\nIf you want me to look at it, you could allow access and I'll try again, or paste the contents here."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 706,
-    "output_tokens": 26
+    "input_tokens": 453,
+    "output_tokens": 110
   }
 }
 ```

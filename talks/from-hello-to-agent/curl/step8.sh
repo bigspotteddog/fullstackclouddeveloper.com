@@ -10,10 +10,10 @@ while read -r -p "you> " msg && [ -n "$msg" ]; do
   for ((i = 1; i <= MAX_STEPS; i++)); do
     ask; remember
     [ "$(stop_reason)" = tool_use ] || break
-    path=$(tool_arg path)
-    read -r -p "  allow read_file $path? [y/N] " ok
+    file=$(tool_arg path)
+    read -r -p "  allow read_file $file? [y/N] " ok
     if [ "$ok" = y ]; then
-      read_file "$path" | answer
+      read_file "$file" | answer
     else
       echo "The user declined." | answer
     fi

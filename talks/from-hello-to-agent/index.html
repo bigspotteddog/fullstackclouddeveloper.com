@@ -105,12 +105,12 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       {"role": "user", "content": "hello"}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011Cha9zUmZcbJiSCC66Ax99",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "text",
@@ -119,12 +119,12 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 8,
-    "output_tokens": 12
+    "input_tokens": 10,
+    "output_tokens": 13
   }
 }</code></pre>
 <p>One request: your key, a model and a list of messages. The first four lines never change; from here on, only the JSON after <code>-d</code> does.</p>
-<p>The reply is JSON. Find <code>"content"</code>: a list of <strong>blocks</strong>, with the answer in a <code>"text"</code> block. <code>"stop_reason": "end_turn"</code> means it’s finished, and <code>"usage"</code> is what you pay for. You may also see a <code>"thinking"</code> block; ignore it for now.</p>
+<p>The reply is JSON. Find <code>"content"</code>: a list of <strong>blocks</strong>, with the answer in a <code>"text"</code> block. <code>"stop_reason": "end_turn"</code> means it’s finished, and <code>"usage"</code> is what you pay for. Some replies also start with a <code>"thinking"</code> block: the model’s private reasoning, empty here, with a long <code>"signature"</code>. Skip past it to the <code>"text"</code> block. The <code>%</code> at the end in zsh just means the reply had no trailing newline.</p>
 
 <h2><span class="n">Step 2</span>Tell it your name, then ask</h2>
 <p>Two pastes. First:</p>
@@ -139,22 +139,22 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       {"role": "user", "content": "my name is Sam"}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA2EytrhduTDprRDh5W",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "text",
-      "text": "Nice to meet you, Sam! What can I help you with?"
+      "text": "Nice to meet you, Sam! What can I help you with today?"
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 11,
-    "output_tokens": 14
+    "input_tokens": 14,
+    "output_tokens": 22
   }
 }</code></pre>
 <p>Then:</p>
@@ -169,22 +169,27 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       {"role": "user", "content": "what is my name?"}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA3eo9WKnByTeTYzR8f",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "I don't know your name. You haven't told me in this conversation."
+      "text": "I don't know your name. I can't see any personal information about you, and you haven't mentioned it in our conversation. If you'd like to tell me, I'm happy to use it while we chat."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 12,
-    "output_tokens": 16
+    "input_tokens": 13,
+    "output_tokens": 76
   }
 }</code></pre>
 <p>It doesn’t know. Each request stands alone; the model keeps nothing between calls.</p>
@@ -203,22 +208,27 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       {"role": "user", "content": "what is my name?"}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA4xhgTDjVzepMSP2Ve",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "Your name is Sam."
+      "text": "Your name is Sam. You told me just a moment ago."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 29,
-    "output_tokens": 6
+    "input_tokens": 35,
+    "output_tokens": 26
   }
 }</code></pre>
 <p>Now it knows. You wrote the <code>assistant</code> line yourself, and the model accepted it as its own. “Memory” is just the list of messages you send, and you resend all of it every time. That’s why long conversations get slow and expensive.</p>
@@ -238,25 +248,31 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       {"role": "user", "content": "what is my name?"}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA6nKfWoUvSsK9kRfDr",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "Arr, ye be Sam, matey!"
+      "text": "Arr, yer name be Sam, matey, and beggin' yer pardon fer forgettin' me pirate tongue in me last reply!"
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 45,
-    "output_tokens": 11
+    "input_tokens": 57,
+    "output_tokens": 262
   }
 }</code></pre>
 <p>Same conversation, different behaviour. The system prompt sits outside the messages and applies to every turn. In real work it’s the agent’s job description and rules.</p>
+<p>When we ran it, it even apologized for not talking like a pirate in its last reply: the one you wrote. It really does treat your hand-written history as its own.</p>
 
 <h2><span class="n">Step 5</span>Ask for something it can’t do</h2>
 <pre class="paste"><code>curl https://api.anthropic.com/v1/messages \
@@ -271,22 +287,27 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       {"role": "user", "content": "what is in notes.txt?"}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA8b6Hp11Vkhi9f4q1n",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "I can't open files from here. If you paste the contents, I'll take a look."
+      "text": "I don't see a file called **notes.txt** in our conversation, and I don't have a way to open files on your computer or system, so I can't tell you what's in it.\n\nTo share it with me, you can:\n- **Paste the contents** directly into the chat, or\n- **Upload/attach the file**, if your interface supports attachments.\n\nThen I can summarize it, answer questions about it, or help edit it."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 32,
-    "output_tokens": 24
+    "input_tokens": 30,
+    "output_tokens": 187
   }
 }</code></pre>
 <p>It wants to look, but it has no way to. This is where a chatbot stops: it can talk, but it can’t act.</p>
@@ -313,16 +334,16 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       {"role": "user", "content": "what is in notes.txt?"}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaA9fdQjsc3fyeLxgkLH",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "tool_use",
-      "id": "toolu_01A8...",
+      "id": "toolu_01VE4tmoZSytaj6iivmsZxN5",
       "name": "read_file",
       "input": {
         "path": "notes.txt"
@@ -331,8 +352,8 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
   ],
   "stop_reason": "tool_use",
   "usage": {
-    "input_tokens": 640,
-    "output_tokens": 58
+    "input_tokens": 388,
+    "output_tokens": 51
   }
 }</code></pre>
 <p>Look for <code>"stop_reason": "tool_use"</code> and a <code>"tool_use"</code> block: <code>"name": "read_file"</code>, <code>"input": {"path": "notes.txt"}</code>. The model is asking you to run <code>read_file</code>. Nothing ran. There is no <code>read_file</code> anywhere; the model can only ask. <strong>Whatever happens next is up to your code, and today your code is you.</strong></p>
@@ -368,22 +389,22 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       ]}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaAC47L51ho4KL7112W6",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "text",
-      "text": "It's a talk prep list: rehearse, check the Wi-Fi and bring an HDMI adapter."
+      "text": "notes.txt is a short to-do list with three items:\n\n1. Rehearse the talk.\n2. Check the Wi-Fi.\n3. Bring an HDMI adapter."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 712,
-    "output_tokens": 22
+    "input_tokens": 476,
+    "output_tokens": 59
   }
 }</code></pre>
 <p>It answers from the “file.” Two things to notice:</p>
@@ -424,42 +445,48 @@ pre.reply { background: var(--surface); color: var(--text); border: 1px solid va
       ]}
     ]
   }'</code></pre>
-<p class="reply-label">What comes back <span>example · trimmed</span></p>
+<p class="reply-label">What came back <span>a real run · trimmed</span></p>
 <pre class="reply"><code>{
-  "id": "msg_01...",
+  "model": "claude-opus-5-5",
+  "id": "msg_011ChaAH2DN8wvTeXAih5U56",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
   "content": [
     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnQUKEAgUGAI4AUII..."
+    },
+    {
       "type": "text",
-      "text": "I can't see notes.txt because access was declined. If you paste the contents here, I'll summarize them."
+      "text": "I couldn't read notes.txt because access to that file was declined, so I can't tell you what's in it.\n\nIf you want me to look at it, you could allow access and I'll try again, or paste the contents here."
     }
   ],
   "stop_reason": "end_turn",
   "usage": {
-    "input_tokens": 706,
-    "output_tokens": 26
+    "input_tokens": 453,
+    "output_tokens": 110
   }
 }</code></pre>
 <p>“No” isn’t an error. It goes back as the result, and the model works with it. That’s human approval: the model asks, a person decides. Reading a file is harmless, but the moment your tools write, delete, send or deploy, this is the step that matters.</p>
 <div class="callout"><p>Autonomous execution, <strong>not autonomous approval.</strong></p></div>
 
 <h2>Next: let code do the pasting</h2>
-<p>You were the loop: you read each reply, decided what to run and pasted the next request. Do that in code, with a limit on how many rounds it can run, and you’ve built an agent. The <code>curl/</code> scripts build it up a step at a time in about 60 lines of bash, with a real <code>read_file</code> and a y/N prompt. Here is the finished loop from <code>step8.sh</code>:</p>
-<pre><code>for ((i = 1; i &lt;= 10; i++)); do        <span class="c"># a cap on rounds</span>
+<p>You were the loop: you read each reply, decided what to run and pasted the next request. Do that in code, with a limit on how many rounds it can run, and you’ve built an agent. The <code>curl/</code> scripts build it up a step at a time in about 60 lines of bash, with a real <code>read_file</code> and a y/N prompt. Here is the finished loop from <code>step8.sh</code>, to read rather than paste: it needs the helpers the script loads first, and it’s bash, not zsh.</p>
+<p class="reply-label">Excerpt from step8.sh <span>read, don’t paste</span></p>
+<pre class="reply"><code>for ((i = 1; i &lt;= 10; i++)); do        <span class="c"># a cap on rounds</span>
   ask; remember                         <span class="c"># send; add its reply</span>
   [ "$(stop_reason)" = tool_use ] || break
-  path=$(tool_arg path)
-  read -r -p "allow read_file $path? [y/N] " ok
+  file=$(tool_arg path)
+  read -r -p "allow read_file $file? [y/N] " ok
   if [ "$ok" = y ]; then
-    read_file "$path" | answer          <span class="c"># send the result</span>
+    read_file "$file" | answer          <span class="c"># send the result</span>
   else
     echo "The user declined." | answer
   fi
 done</code></pre>
-<p><code>ask</code> is the curl command you’ve been pasting. <code>remember</code> adds the reply to the messages, and <code>answer</code> sends a tool result back. Get the scripts with curl:</p>
-<pre><code>mkdir hello-agent &amp;&amp; cd hello-agent
+<p><code>ask</code> is the curl command you’ve been pasting. <code>remember</code> adds the reply to the messages, and <code>answer</code> sends a tool result back. To run it, paste this. It downloads the scripts into a new folder with curl, then starts the agent with bash:</p>
+<pre class="paste"><code>mkdir hello-agent &amp;&amp; cd hello-agent
 base=https://fullstackclouddeveloper.com/talks/from-hello-to-agent/curl
 for f in helpers.sh 01-hello.json 02-tools.json notes.txt README.md \
          step1.sh step2.sh step3.sh step4.sh \

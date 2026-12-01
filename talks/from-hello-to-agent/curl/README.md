@@ -52,10 +52,14 @@ Before running steps 5 to 8, do one round by hand. You are the code:
     source helpers.sh
     fresh 02-tools.json
     say "what's in notes.txt?"
-    ask                         # it asks for read_file
-    remember                    # keep its request in the conversation
+    ask
+    remember
     read_file notes.txt | answer
-    ask                         # it answers
+    ask
+
+The first `ask` gets a request for `read_file`. `remember` keeps that request in the conversation,
+`read_file notes.txt | answer` sends the file back as its result, and the second `ask` gets the answer.
+This works in bash or zsh.
 
 Then `step7.sh` is that, in a `while` loop. Answer with `echo "The user declined." | answer` instead,
 and that's step 8.

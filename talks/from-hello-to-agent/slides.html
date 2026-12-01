@@ -271,7 +271,7 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
    "text": <span class="ask">"Hello! How can I help you today?"</span>}
 ],
 "stop_reason": <span class="ask">"end_turn"</span>,
-"usage": {"input_tokens": 8, "output_tokens": 12}</div>
+"usage": {"input_tokens": 10, "output_tokens": 13}</div>
 <p class="note rise" style="--i:1;"><b>content</b> holds the answer. <b>stop_reason</b> says why it stopped. <b>usage</b> is what you pay for.</p>
 <aside>Read the JSON together. content is a list of blocks, not a string; today they’re text blocks, and at step six a different kind shows up. stop_reason end_turn means it’s finished talking. usage counts tokens, which is what you pay for. You may also see a thinking block; ignore it for now. Replies vary, so don’t expect these exact words.</aside>
 </section>
@@ -299,9 +299,10 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <h2>It forgets you immediately</h2>
 </div>
 <div class="term rise"><span class="t"># paste 1</span>
-"text": "Nice to meet you, Sam! What can I help you with?"
+"text": "Nice to meet you, Sam! What can I help you with today?"
 <span class="t"># paste 2</span>
-"text": <span class="ask">"I don't know your name. You haven't told me."</span></div>
+"text": <span class="ask">"I don't know your name. ... you haven't</span>
+<span class="ask">mentioned it in our conversation."</span></div>
 <p class="note rise" style="--i:1;">The model keeps nothing between calls. Each request stands alone.</p>
 <aside>It doesn’t know. This surprises people: the model has no memory between requests. Each call only sees what you send in that call. So how does any chatbot remember anything? Next slide.</aside>
 </section>
@@ -328,7 +329,7 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <p class="eyebrow">Step 3 · The reply<span class="example">Example, trimmed</span></p>
 <h2>“Memory” is the list you send</h2>
 </div>
-<div class="term rise">"text": <span class="ask">"Your name is Sam."</span></div>
+<div class="term rise">"text": <span class="ask">"Your name is Sam. You told me just a moment ago."</span></div>
 <p class="note rise" style="--i:1;">You resend the whole conversation every turn, and you pay for all of it every time. That’s why long conversations get slow and expensive.</p>
 <aside>Now it knows. The model’s “memory” is the messages list, nothing more. Worth saying out loud: you resend everything every turn, which is why context size and cost matter in real agents.</aside>
 </section>
@@ -355,9 +356,11 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <p class="eyebrow">Step 4 · The reply<span class="example">Example, trimmed</span></p>
 <h2>Same conversation, new behaviour</h2>
 </div>
-<div class="term rise">"text": <span class="ask">"Arr, ye be Sam, matey!"</span></div>
-<p class="note rise" style="--i:1;">Steps 1–4 are a chatbot. It talks, remembers and follows instructions. It can’t act.</p>
-<aside>Same three messages, different answer. That’s a chatbot: everything up to here. Everything after this slide is what makes it an agent.</aside>
+<div class="term rise">"text": <span class="ask">"Arr, yer name be Sam, matey, and beggin' yer</span>
+<span class="ask">pardon fer forgettin' me pirate tongue in me</span>
+<span class="ask">last reply!"</span></div>
+<p class="note rise" style="--i:1;">It apologized for a reply <b>you</b> wrote. Steps 1–4 are a chatbot: it talks, remembers and follows instructions. It can’t act.</p>
+<aside>Same three messages, different answer. And look: it apologizes for not talking like a pirate in its last reply, which is the line we wrote ourselves. It really does treat the history you send as its own. That’s a chatbot: everything up to here. Everything after this slide is what makes it an agent.</aside>
 </section>
 
 <!-- 13 · step 5 code -->
@@ -382,8 +385,8 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <p class="eyebrow">Step 5 · The reply<span class="example">Example, trimmed</span></p>
 <h2>It knows what to do. It can’t do it.</h2>
 </div>
-<div class="term rise">"text": <span class="ask">"I can't open files from here. If you paste</span>
-<span class="ask">the contents, I'll take a look."</span>,
+<div class="term rise">"text": <span class="ask">"... I don't have a way to open files on your</span>
+<span class="ask">computer or system, so I can't tell you what's in it."</span>,
 "stop_reason": "end_turn"</div>
 <p class="note rise" style="--i:1;">This is where most chatbots stop.</p>
 <aside>It wants to help, but it can’t reach the file. The model lives on a server; your files are on your machine. The next step gives it a way to ask.</aside>
@@ -413,7 +416,7 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <h2>The model asks. Nothing happens.</h2>
 </div>
 <div class="term rise">"content": [
-  {"type": <span class="ask">"tool_use"</span>, "id": "toolu_01...",
+  {"type": <span class="ask">"tool_use"</span>, "id": "toolu_01VE4tmo...",
    "name": "read_file",
    "input": {"path": "notes.txt"}}
 ],
@@ -445,8 +448,9 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <p class="eyebrow">Step 7 · The reply<span class="example">Example, trimmed</span></p>
 <h2>It answers from what you sent</h2>
 </div>
-<div class="term rise">"text": <span class="ask">"It's a talk prep list: rehearse, check the</span>
-<span class="ask">Wi-Fi and bring an HDMI adapter."</span>,
+<div class="term rise">"text": <span class="ask">"notes.txt is a short to-do list with three items:</span>
+<span class="ask">1. Rehearse the talk. 2. Check the Wi-Fi.</span>
+<span class="ask">3. Bring an HDMI adapter."</span>,
 "stop_reason": "end_turn"</div>
 <p class="note rise" style="--i:1;">You just did one turn of the loop by hand. <b>That’s what an agent is.</b> It also believes whatever a tool returns.</p>
 <aside>It answers using our made-up file. Two lessons. One: that’s the agent loop. Send, read stop_reason, run the tool, send the result, repeat until it stops asking. You just did one turn by hand. Two: the model trusted our result completely. Whatever your tools return becomes what the model believes, so be careful what they return, especially anything from the web or from users.</aside>
@@ -474,8 +478,8 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <p class="eyebrow">Step 8 · The reply<span class="example">Example, trimmed</span></p>
 <h2>“No” is an answer it can work with</h2>
 </div>
-<div class="term rise">"text": <span class="ask">"I can't see notes.txt because access was declined.</span>
-<span class="ask">If you paste the contents here, I'll summarize them."</span></div>
+<div class="term rise">"text": <span class="ask">"I couldn't read notes.txt because access to that</span>
+<span class="ask">file was declined, so I can't tell you what's in it."</span></div>
 <p class="note rise" style="--i:1;">A declined action isn’t an error. <b>The step people skip, and the one that matters most.</b></p>
 <aside>It adapts. A “no” doesn’t crash anything; it’s just another result. Reading a file is harmless, but the moment your tools write, delete, send or deploy, this is the step that matters. In my own work this is the whole principle: autonomous execution, not autonomous approval.</aside>
 </section>
@@ -506,7 +510,7 @@ pre .a { background: rgba(232,131,58,.13); box-shadow: inset 6px 0 0 #E8833A; }
 <p class="note"><span class="inline">curl/step1.sh</span> to <span class="inline">step8.sh</span> build it up a few lines at a time. About 60 lines in all.</p>
 </div>
 <div class="code-r rise">
-<pre style="font-size:28px;"><span>for ((i = 1; i &lt;= 10; i++)); do</span><span>  ask; remember</span><span>  [ "$(stop_reason)" = tool_use ] || break</span><span>  path=$(tool_arg path)</span><span>  read -r -p "allow read_file $path? " ok</span><span>  if [ "$ok" = y ]; then</span><span>    read_file "$path" | answer</span><span>  else</span><span>    echo "The user declined." | answer</span><span>  fi</span><span>done</span></pre>
+<pre style="font-size:28px;"><span>for ((i = 1; i &lt;= 10; i++)); do</span><span>  ask; remember</span><span>  [ "$(stop_reason)" = tool_use ] || break</span><span>  file=$(tool_arg path)</span><span>  read -r -p "allow read_file $file? " ok</span><span>  if [ "$ok" = y ]; then</span><span>    read_file "$file" | answer</span><span>  else</span><span>    echo "The user declined." | answer</span><span>  fi</span><span>done</span></pre>
 </div>
 </div>
 <aside>For people who want to go further: the curl folder has the same journey as eight bash scripts. ask is the curl command you’ve been pasting. remember adds the reply to the messages, answer sends a tool result back, and the for loop is the cap. This is the finished agent from step8.sh. It reads real files, and asks you before each one.</aside>
