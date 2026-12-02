@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>What Could You Stop Doing Manually? · Workshops · Joseph Cava</title>
+<meta name="description" content="A 90-minute live workshop on Zoom for small business owners. Bring the spreadsheet you've outgrown or the task you repeat every week, and watch one get turned into working software, live. $25.">
+<meta name="author" content="Joseph Cava">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What could you stop doing manually?">
+<meta property="og:description" content="A 90-minute live workshop on Zoom for small business owners. Bring the spreadsheet you've outgrown or the task you repeat every week, and watch one get turned into working software, live. $25.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/workshops/">
+<meta property="og:image" content="https://fullstackclouddeveloper.com/workshops/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Title card: What could you stop doing manually? A hands-on workshop for small business owners, live on Zoom.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/workshops/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* Workshops page: site.css plus a few page parts. Buttons use the body font here
+   (not monospace) so the page reads as plain-language, not as a code tutorial. */
+.btn { font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; letter-spacing: 0; font-size: 15px; }
+.btn.lg { font-size: 17px; padding: 15px 24px; }
+.hero .actions { margin-top: 32px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 32px; padding-top: 20px; border-top: 1px solid #2E3B57; color: #B9C2D3; font-size: 16px; }
+.hero .facts b { color: #F2EEE4; font-weight: 600; }
+mark.todo { background: #FFE58A; color: #1B2436; padding: 0 4px; border-radius: 3px; }
+main h3 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 22px; line-height: 1.2; margin: 0 0 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.card p { margin: 0; color: var(--muted); }
+.grid { display: grid; gap: 16px; }
+@media (min-width: 760px) { .grid.three { grid-template-columns: repeat(3, 1fr); } .grid.two { grid-template-columns: 1fr 1fr; gap: 40px; } }
+.familiar { display: grid; gap: 12px; }
+@media (min-width: 760px) { .familiar { grid-template-columns: 1fr 1fr; } }
+.familiar div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+.familiar div::before { content: "✕ "; color: var(--accent-text); font-weight: 700; }
+.num { font: 700 36px/1 'Space Grotesk', sans-serif; color: var(--accent-text); margin-bottom: 10px; }
+.bring { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 16px; padding: 28px; }
+.bring ol { margin: 16px 0 0; padding-left: 22px; }
+.bring li { margin-bottom: 8px; }
+ul.check { list-style: none; padding: 0; margin: 0; }
+ul.check li { padding-left: 28px; position: relative; margin-bottom: 10px; }
+ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-text); font-weight: 700; }
+ul.check.cross li::before { content: "–"; color: var(--muted); }
+.about { display: grid; gap: 28px; }
+@media (min-width: 760px) { .about { grid-template-columns: 180px 1fr; gap: 36px; } }
+.photo { display: block; width: 180px; height: 180px; border-radius: 16px; object-fit: cover; background: var(--surface); }
+.about p { margin: 0 0 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font: 700 30px/1.1 'Space Grotesk', sans-serif; color: var(--accent-text); }
+.stats span { color: var(--muted); font-size: 15px; }
+details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+details:first-of-type { border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--accent-text); font-size: 22px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--muted); margin: 10px 0 0; max-width: 720px; }
+.signup { background: #121A2B; color: #F2EEE4; border: 1px solid #2E3B57; border-radius: 20px; padding: 32px 20px; }
+@media (min-width: 760px) { .signup { padding: 44px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; } }
+.signup .eyebrow { color: #F0A066; }
+.signup h2 { color: #F2EEE4; }
+.signup .section-note { color: #B9C2D3; }
+.signup ul.check li { color: #D3D9E4; }
+.signup ul.check li::before { color: #F0A066; }
+form { background: var(--surface); color: var(--text); border-radius: 16px; padding: 24px; margin-top: 24px; }
+@media (min-width: 760px) { form { margin-top: 0; } }
+label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 6px; }
+.hint { font-weight: 400; color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
+input, textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); margin-bottom: 16px; }
+textarea { min-height: 104px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.row { display: grid; gap: 0 14px; }
+@media (min-width: 520px) { .row { grid-template-columns: 1fr 1fr; } }
+form .btn { border: 0; cursor: pointer; }
+.fine { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<p class="crumbs"><a href="/">Joseph Cava</a> / Workshops</p>
+<div class="bar"></div>
+<p class="eyebrow">Live on Zoom · 90 minutes · $25</p>
+<h1>What could you stop doing manually?</h1>
+<p class="sub">Bring the spreadsheet you've outgrown, the task you repeat every week, the process held together by copy and paste. In 90 minutes we'll find what software, automation and AI can take off your plate, and build one of them live.</p>
+<div class="actions"><a class="btn primary lg" href="#signup" data-goatcounter-click="workshops/save-seat/hero" data-goatcounter-title="Save a seat (hero)">Save a seat, $25</a></div>
+<div class="facts">
+<div><b>When:</b> <mark class="todo">Day, date · start–end time</mark> Mountain Time</div>
+<div><b>Where:</b> Live on Zoom</div>
+<div><b>Seats:</b> 12 per workshop</div>
+</div>
+</div>
+</header>
+
+<main>
+<div class="inner">
+
+<section aria-labelledby="familiar-h">
+<p class="eyebrow">Sound familiar?</p>
+<h2 id="familiar-h">The work that keeps the business running, but doesn't grow it.</h2>
+<p class="section-note">Most small businesses run on a few spreadsheets, an inbox and the owner's memory. It works, until it takes your whole evening.</p>
+<div class="familiar">
+<div>Re-typing orders from email into a spreadsheet.</div>
+<div>Chasing unpaid invoices from a list you keep by hand.</div>
+<div>A customer list only you know how to read.</div>
+<div>Entering the same details in three different places.</div>
+<div>Building the same report every Friday afternoon.</div>
+<div>Scheduling by text message, one back-and-forth at a time.</div>
+</div>
+</section>
+
+<section aria-labelledby="session-h">
+<p class="eyebrow">What happens in the session</p>
+<h2 id="session-h">Real problems, solved in front of you.</h2>
+<p class="section-note">This isn't a lecture about AI. It's about your business, and the technology only comes up when it helps.</p>
+<div class="grid three">
+<div class="card"><div class="num">1</div><h3>See what's possible now</h3><p>Short, plain-language demos of what AI and automation can actually handle for a small business today, and what they still can't.</p></div>
+<div class="card"><div class="num">2</div><h3>Find your opportunities</h3><p>Each owner names the tasks that eat their week. Together we sort them: what to automate, what to simplify, and what to leave alone.</p></div>
+<div class="card"><div class="num">3</div><h3>Watch one get built</h3><p>We take a real spreadsheet from someone in the session and turn it into a working business app, live, start to finish. Software that fits the business, not the other way around.</p></div>
+</div>
+</section>
+
+<section aria-labelledby="bring-h">
+<div class="bring">
+<p class="eyebrow">Bring one thing</p>
+<h2 id="bring-h">The spreadsheet you wish you didn't have to keep.</h2>
+<p class="section-note" style="margin:0">Or the task you'd hand off tomorrow if you could. You'll describe it when you sign up, so the workshop is built around problems people actually have. If yours is chosen, you can share it on screen yourself.</p>
+<ol>
+<li><b>Tell us about it when you sign up.</b> A sentence or two is enough. No files yet.</li>
+<li><b>We pick one or two to build live.</b> If yours is chosen, we'll ask for a copy with your real customer data swapped out for sample data.</li>
+<li><b>Everyone else still gets an answer.</b> You'll leave knowing what it would take to fix yours.</li>
+</ol>
+</div>
+</section>
+
+<section class="grid two" aria-label="Who it's for">
+<div>
+<p class="eyebrow">Who it's for</p>
+<h2>Owners, not engineers.</h2>
+<ul class="check" style="margin-top:16px">
+<li>You run a small business, with a team of anywhere from zero to twenty.</li>
+<li>You spend hours each week on work that feels like it should do itself.</li>
+<li>You've used spreadsheets, email and maybe a booking or invoicing tool. That's all the tech you need.</li>
+</ul>
+</div>
+<div>
+<p class="eyebrow">What it isn't</p>
+<h2>No jargon, no hard sell.</h2>
+<ul class="check cross" style="margin-top:16px">
+<li>It isn't a coding class. You won't write any code.</li>
+<li>It isn't a sales pitch for software you have to buy to make sense of the workshop.</li>
+<li>It isn't about replacing your people. It's about giving everyone, including you, the busywork back.</li>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="leave-h">
+<p class="eyebrow">You'll leave with</p>
+<h2 id="leave-h">A shorter to-do list, or at least a plan for one.</h2>
+<div class="grid three" style="margin-top:24px">
+<div class="card"><h3>Your first three</h3><p>The three manual tasks in your business that are most worth automating first.</p></div>
+<div class="card"><h3>A real example</h3><p>You'll have seen a spreadsheet become working software, so you know what's realistic.</p></div>
+<div class="card"><h3>An honest estimate</h3><p>Roughly what it would take in time and money, whether you do it yourself or get help.</p></div>
+</div>
+</section>
+
+<section aria-labelledby="help-h">
+<p class="eyebrow">If you want help afterwards</p>
+<h2 id="help-h">Do it yourself, have it done, or both.</h2>
+<p class="section-note" style="margin-bottom:14px">Some owners leave the workshop and do it themselves. Others want help. If that's you, we can book a discovery session: an hour looking at how your business actually runs and what to change first. <mark class="todo">Price, and whether it's credited toward a build.</mark></p>
+<p class="section-note">From there you choose: learn to do it yourself, have it built for you at a fixed price, or a mix. Either way, there's a real person to call when something needs to change.</p>
+</section>
+
+<section class="about" aria-labelledby="who-h">
+<img class="photo" src="joseph.jpg" width="180" height="180" alt="Joseph Cava">
+<div>
+<p class="eyebrow">Who's running it · Joseph Cava</p>
+<h2 id="who-h">Learn from someone who does this every day.</h2>
+<p style="margin-top:16px">With more than 35 years of software engineering experience, a background in business and an MBA, I've spent my career helping people solve real business problems through technology.</p>
+<p>I've served as a Vice President of Engineering and Principal Engineer, developed business applications across multiple industries, and worked directly alongside the people who use them. At one company, I was even voted Salesperson of the Year, despite not working in sales. Customers and the sales team liked that I explained things without the technical jargon.</p>
+<p>Today, I manage teams of autonomous AI agents, build working business applications and use AI extensively in my professional and personal projects.</p>
+<p>I'm not here to teach you the latest AI buzzwords or sell you a particular technology. I'm here to help you discover practical ways to simplify your business, eliminate repetitive work and make technology work for you.</p>
+<p><b>No technical experience required. Just bring a business problem you'd like to solve.</b></p>
+<div class="stats">
+<div><b>35+</b><span>years building software</span></div>
+<div><b>MBA</b><span>business degree and MBA</span></div>
+<div><b>1,000+</b><span>working apps built on my own platform</span></div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="faq-h">
+<p class="eyebrow">Questions</p>
+<h2 id="faq-h" style="margin-bottom:20px">Before you sign up</h2>
+<details>
+<summary>Do I need to be technical?</summary>
+<p>No. If you can use a spreadsheet and email, you'll follow everything. The technology stays in the background.</p>
+</details>
+<details>
+<summary>What do I need?</summary>
+<p>A computer with Zoom and a decent internet connection. A phone works for watching, but a bigger screen makes the live build easier to follow. Please keep your camera on if you can: the session works best as a conversation.</p>
+</details>
+<details>
+<summary>What happens to my data?</summary>
+<p>Nothing, unless you agree. At sign-up you only describe your spreadsheet. If yours is chosen for the live build, we'll ask for a copy with customer names and other real data replaced by sample data, and nothing is shown on screen without your OK.</p>
+</details>
+<details>
+<summary>Is this a sales pitch?</summary>
+<p>No. You'll get useful ideas whether or not you ever work with me. At the end I'll mention how to get help if you want it, once, and that's it.</p>
+</details>
+<details>
+<summary>Is it recorded?</summary>
+<p>No. Owners talk openly about their businesses, and some share their screens, so sessions aren't recorded.</p>
+</details>
+<details>
+<summary>Is there an in-person version?</summary>
+<p>In-person workshops in Boise are coming. If you'd rather wait for one, book a short call using the link at the bottom of this page and I'll let you know when the first date is set.</p>
+</details>
+<details>
+<summary>What if I can't make it after signing up?</summary>
+<p><mark class="todo">Your refund or transfer policy, for example: let me know 48 hours ahead and I'll move your seat to the next workshop or refund you.</mark></p>
+</details>
+</section>
+
+<section class="signup" id="signup" aria-labelledby="signup-h">
+<div>
+<p class="eyebrow">Save a seat</p>
+<h2 id="signup-h">12 seats. $25.</h2>
+<p class="section-note">Tell me a little about your business and the one thing you'd most like to stop doing by hand.</p>
+<ul class="check">
+<li><mark class="todo">Day, date · start–end time</mark> Mountain Time</li>
+<li>Live on Zoom. The link comes with your confirmation.</li>
+<li>You'll get a confirmation email and a payment link.</li>
+</ul>
+</div>
+<!-- Placeholder: wire this form to your sign-up store (for example an AlwaysBuilt contacts action) and a payment link. -->
+<form id="signup-form" action="#" method="post">
+<div class="row">
+<div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+</div>
+<div class="row">
+<div><label for="business">Business name</label><input id="business" name="business" autocomplete="organization"></div>
+<div>
+<label for="size">Team size</label>
+<select id="size" name="size">
+<option>Just me</option><option>2–5</option><option>6–20</option><option>More than 20</option>
+</select>
+</div>
+</div>
+<label for="task">What would you most like to stop doing manually?
+<span class="hint">A sentence or two. For example: "I copy orders from email into a spreadsheet every morning."</span></label>
+<textarea id="task" name="task" required></textarea>
+<label for="build">Would you be OK with yours being built live?
+<span class="hint">Only with sample data, and only if you say yes again before the workshop.</span></label>
+<select id="build" name="build">
+<option>Yes, consider mine</option><option>Maybe, let's talk first</option><option>No, I'd rather just watch</option>
+</select>
+<button class="btn primary lg" type="submit">Save my seat</button>
+<p class="fine">I'll only use your details for this workshop and to follow up about it.</p>
+</form>
+</section>
+
+</div>
+</main>
+
+<footer>
+<div class="inner">
+<p>© 2026 Joseph Cava · Boise, Idaho · <a href="/">Home</a></p>
+<p><a href="https://calendar.app.google/BnHiCyt4YvUnsPoS7" target="_blank" rel="noopener" data-goatcounter-click="workshops/book-call" data-goatcounter-title="Book a 30-minute call (workshops)">Rather talk first? Book a 30-minute call.</a></p>
+</div>
+</footer>
+
+<script src="/assets/theme.js"></script>
+<script>
+  // Sign-ups aren't connected yet: keep the form from submitting to nowhere.
+  document.getElementById('signup-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: 'workshops/signup-submit', title: 'Workshop sign-up submitted', event: true });
+    }
+    var b = this.querySelector('button');
+    b.textContent = 'Sign-ups open soon';
+    b.disabled = true;
+  });
+</script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
