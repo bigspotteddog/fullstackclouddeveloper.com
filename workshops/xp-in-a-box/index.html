@@ -9,6 +9,9 @@
 <title>XP in a Box · Workshops · Joseph Cava</title>
 <meta name="description" content="A hands-on half-day workshop for developers and engineering teams: work with AI agents the way good XP teams already work. Take a real ticket from conversation to a verified pull request with one agent.">
 <meta name="author" content="Joseph Cava">
+<meta name="alwaysbuilt-project-id" content="c0762868-542d-40e5-ab16-855ed7300e2a">
+<meta name="alwaysbuilt-org" content="josephc">
+<meta name="alwaysbuilt-project" content="fullstackclouddeveloper-website">
 <meta property="og:type" content="website">
 <meta property="og:title" content="XP in a Box: engineering with AI agents the way good teams already work">
 <meta property="og:description" content="A hands-on half-day workshop for developers and engineering teams. Pairing, test-first, small slices and retrospectives turn out to be how you work well with AI agents. Leave able to take a real ticket to a verified pull request.">
@@ -272,8 +275,9 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 <li>When dates are set, you'll get an email with a link to save your seat, and the setup check.</li>
 </ul>
 </div>
-<!-- Placeholder: wire this form to the sign-up store and payment link, as with the business-owner workshop. -->
-<form id="signup-form" action="#" method="post">
+<!-- Saves to the AlwaysBuilt project fullstackclouddeveloper-website, collection "signups" (schema.json at the site root). The runtime adds spam protection. -->
+<form id="signup-form" action="signups" method="POST">
+<input type="hidden" name="workshop" value="xp-in-a-box">
 <div class="row">
 <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
 <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
@@ -300,6 +304,7 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 </select>
 <button class="btn primary lg" type="submit">Notify me</button>
 <p class="fine">I'll only use your details for this workshop and to follow up about it.</p>
+<div data-runtime-form-success style="display:none"><strong>Thanks, you're on the list.</strong> I'll email you as soon as dates are set, with the setup check.</div>
 </form>
 </section>
 
@@ -315,17 +320,14 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 
 <script src="../../assets/theme.js"></script>
 <script>
-  // Sign-ups aren't connected yet: keep the form from submitting to nowhere.
-  document.getElementById('signup-form').addEventListener('submit', function (e) {
-    e.preventDefault();
+  // The AlwaysBuilt runtime submits the form. Count successful sign-ups in GoatCounter.
+  document.getElementById('signup-form').addEventListener('runtime:form-success', function () {
     if (window.goatcounter && window.goatcounter.count) {
       window.goatcounter.count({ path: 'workshops/xp/signup-submit', title: 'XP in a Box sign-up submitted', event: true });
     }
-    var b = this.querySelector('button');
-    b.textContent = 'Sign-ups open soon';
-    b.disabled = true;
   });
 </script>
+<script type="module" src="https://app.alwaysbuilt.com/js/runtime.v1.js"></script>
 <script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

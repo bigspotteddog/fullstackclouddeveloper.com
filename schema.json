@@ -1,0 +1,20 @@
+{
+  "signups": {
+    "fields": {
+      "workshop": { "type": "string" },
+      "name": { "type": "string" },
+      "email": { "type": "string" },
+      "business": { "type": "string" },
+      "size": { "type": "string" },
+      "task": { "type": "string" },
+      "build": { "type": "string" },
+      "company": { "type": "string" },
+      "role": { "type": "string" },
+      "experience": { "type": "string" },
+      "goal": { "type": "string" },
+      "team": { "type": "string" }
+    },
+    "access": { "create": "anyone" },
+    "_notify": true
+  }
+}
