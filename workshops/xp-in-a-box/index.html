@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>XP in a Box · Workshops · Joseph Cava</title>
+<meta name="description" content="A hands-on half-day workshop for developers and engineering teams: work with AI agents the way good XP teams already work. Take a real ticket from conversation to a verified pull request with one agent.">
+<meta name="author" content="Joseph Cava">
+<meta property="og:type" content="website">
+<meta property="og:title" content="XP in a Box: engineering with AI agents the way good teams already work">
+<meta property="og:description" content="A hands-on half-day workshop for developers and engineering teams. Pairing, test-first, small slices and retrospectives turn out to be how you work well with AI agents. Leave able to take a real ticket to a verified pull request.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/workshops/xp-in-a-box/">
+<meta property="og:image" content="https://fullstackclouddeveloper.com/workshops/xp-in-a-box/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Title card: XP in a Box. Engineering with AI agents the way good teams already work. A hands-on workshop for developers and engineering teams.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/workshops/xp-in-a-box/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+/* Developer workshop page: same parts as the business-owner workshop, plus the agenda and XP table. */
+.btn { font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; letter-spacing: 0; font-size: 15px; }
+.btn.lg { font-size: 17px; padding: 15px 24px; }
+.hero .actions { margin-top: 32px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 32px; padding-top: 20px; border-top: 1px solid #2E3B57; color: #B9C2D3; font-size: 16px; }
+.hero .facts b { color: #F2EEE4; font-weight: 600; }
+mark.todo { background: #FFE58A; color: #1B2436; padding: 0 4px; border-radius: 3px; }
+main h3 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 22px; line-height: 1.2; margin: 0 0 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.card p { margin: 0; color: var(--muted); }
+.grid { display: grid; gap: 16px; }
+@media (min-width: 760px) { .grid.three { grid-template-columns: repeat(3, 1fr); } .grid.two { grid-template-columns: 1fr 1fr; gap: 40px; } }
+.familiar { display: grid; gap: 12px; }
+@media (min-width: 760px) { .familiar { grid-template-columns: 1fr 1fr; } }
+.familiar div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+.familiar div::before { content: "✕ "; color: var(--accent-text); font-weight: 700; }
+.num { font: 700 36px/1 'Space Grotesk', sans-serif; color: var(--accent-text); margin-bottom: 10px; }
+.bring { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 16px; padding: 28px; }
+.bring ol { margin: 16px 0 0; padding-left: 22px; }
+.bring li { margin-bottom: 8px; }
+ul.check { list-style: none; padding: 0; margin: 0; }
+ul.check li { padding-left: 28px; position: relative; margin-bottom: 10px; }
+ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-text); font-weight: 700; }
+ul.check.cross li::before { content: "–"; color: var(--muted); }
+.about { display: grid; gap: 28px; }
+@media (min-width: 760px) { .about { grid-template-columns: 180px 1fr; gap: 36px; } }
+.photo { display: block; width: 180px; height: 180px; border-radius: 16px; object-fit: cover; background: var(--surface); }
+.about p { margin: 0 0 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font: 700 30px/1.1 'Space Grotesk', sans-serif; color: var(--accent-text); }
+.stats span { color: var(--muted); font-size: 15px; }
+details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+details:first-of-type { border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--accent-text); font-size: 22px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--muted); margin: 10px 0 0; max-width: 720px; }
+.signup { background: #121A2B; color: #F2EEE4; border: 1px solid #2E3B57; border-radius: 20px; padding: 32px 20px; }
+@media (min-width: 760px) { .signup { padding: 44px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; } }
+.signup .eyebrow { color: #F0A066; }
+.signup h2 { color: #F2EEE4; }
+.signup .section-note { color: #B9C2D3; }
+.signup ul.check li { color: #D3D9E4; }
+.signup ul.check li::before { color: #F0A066; }
+form { background: var(--surface); color: var(--text); border-radius: 16px; padding: 24px; margin-top: 24px; }
+@media (min-width: 760px) { form { margin-top: 0; } }
+label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 6px; }
+.hint { font-weight: 400; color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
+input, textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); margin-bottom: 16px; }
+textarea { min-height: 104px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.row { display: grid; gap: 0 14px; }
+@media (min-width: 520px) { .row { grid-template-columns: 1fr 1fr; } }
+form .btn { border: 0; cursor: pointer; }
+.fine { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+.agenda { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.agenda li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 4px 20px; }
+@media (min-width: 760px) { .agenda li { grid-template-columns: 110px 1fr; } }
+.agenda .t { font: 600 14px/1.4 'JetBrains Mono', monospace; color: var(--accent-text); }
+.agenda h3 { margin: 0 0 2px; }
+.agenda .xp { font-size: 14px; color: var(--accent-text); font-weight: 600; margin: 0 0 4px; }
+.agenda p { margin: 0; color: var(--muted); }
+.agenda li.break { background: transparent; border-style: dashed; padding: 10px 20px; }
+.xptable { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 16px; }
+.xptable th, .xptable td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.xptable th { font: 600 13px/1.3 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.xptable td:first-child { font-weight: 600; white-space: nowrap; }
+@media (max-width: 520px) { .xptable td:first-child { white-space: normal; } }
+blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px solid var(--accent); font-style: italic; color: var(--text); }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<p class="crumbs"><a href="../../">Joseph Cava</a> / <a href="../">Workshops</a></p>
+<div class="bar"></div>
+<p class="eyebrow">Hands-on · Half day · <mark class="todo">Price</mark></p>
+<h1>XP in a Box</h1>
+<p class="sub">Engineering with AI agents the way good teams already work. Pairing, test-first, small slices and retrospectives turn out to be how you get reliable work from an agent. In one afternoon you'll take a real ticket from conversation to a verified pull request, ready for your team to review.</p>
+<div class="actions"><a class="btn primary lg" href="#signup" data-goatcounter-click="workshops/xp/notify/hero" data-goatcounter-title="XP in a Box: get notified (hero)">Get notified</a></div>
+<div class="facts">
+<div><b>When:</b> Dates coming soon</div>
+<div><b>Where:</b> <mark class="todo">Live on Zoom, or in Boise</mark></div>
+<div><b>Seats:</b> 8–16, working in pairs</div>
+<div><b>Bring:</b> a laptop with Claude Code installed</div>
+</div>
+</div>
+</header>
+
+<main>
+<div class="inner">
+
+<section aria-labelledby="familiar-h">
+<p class="eyebrow">Sound familiar?</p>
+<h2 id="familiar-h">The agent says it's done. It isn't.</h2>
+<p class="section-note">Coding agents are fast and confident. Most of the trouble starts when you take their word for it.</p>
+<div class="familiar">
+<div>"Done," and the feature fails the first time anyone runs it.</div>
+<div>All the tests pass, and the tests don't test anything that matters.</div>
+<div>A thousand-line pull request that should have been a hundred.</div>
+<div>Prompts and specs that get longer every week.</div>
+<div>Reviewing code that nobody on the team really understands.</div>
+<div>Five terminals open, and you're watching all of them.</div>
+</div>
+</section>
+
+<section aria-labelledby="idea-h">
+<p class="eyebrow">The idea</p>
+<h2 id="idea-h">Practices you already respect, applied to agents.</h2>
+<p class="section-note">While much of the industry moved toward detailed prompts, PRDs and spec-driven development, I kept working the way I learned on an extreme programming team in 2002. It turned out to be what makes agents reliable. You won't learn a new AI method. You'll see why the old discipline matters more than ever.</p>
+<table class="xptable">
+<thead><tr><th>XP practice</th><th>With an agent</th></tr></thead>
+<tbody>
+<tr><td>Pair programming</td><td>The agent drives; you navigate. You own the direction, the understanding and the review.</td></tr>
+<tr><td>Conversation over documents</td><td>Prime the agent with plain questions, in proportion to the work, instead of writing a spec up front.</td></tr>
+<tr><td>Test-first</td><td>Failing tests before any code, and you check they're the new ones.</td></tr>
+<tr><td>Working software</td><td>"Done" means it ran end to end, with evidence attached.</td></tr>
+<tr><td>Simple design</td><td>Review starts before the pull request, so a hundred lines doesn't arrive as a thousand.</td></tr>
+<tr><td>Retrospectives</td><td>Ask the agent what got in its way, and fix the environment so every later session benefits.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section aria-labelledby="agenda-h">
+<p class="eyebrow">The afternoon</p>
+<h2 id="agenda-h">Seven segments, mostly hands-on.</h2>
+<p class="section-note">You'll work in pairs on a sample project with real tickets. Each ticket has a trap built in, so every exercise gives you something to talk about.</p>
+<ol class="agenda">
+<li><span class="t">0:00</span><div><h3>The agent drives; I navigate</h3><p class="xp">Pair programming</p><p>Less typing isn't less engineering. You write the list of things you'd never let an agent decide alone, and we keep coming back to it.</p></div></li>
+<li><span class="t">0:15</span><div><h3>Priming the pump</h3><p class="xp">Conversation over documents</p><p>Half the room writes one big prompt; half asks plain questions. Then we compare who found the constraint hidden in the ticket, and when.</p></div></li>
+<li><span class="t">0:55</span><div><h3>Done means verified</h3><p class="xp">Working software</p><p>The agent says it's finished. Then you make it run the feature end to end and attach the evidence, and see what "done" missed.</p></div></li>
+<li class="break"><span class="t">1:35</span><div><p>Break</p></div></li>
+<li><span class="t">1:45</span><div><h3>Test-first with an agent</h3><p class="xp">Test-first and refactoring</p><p>A real bug: a failing test first, checked by you, then the fix, then a refactor with the tests still green.</p></div></li>
+<li><span class="t">2:25</span><div><h3>Review begins before the pull request</h3><p class="xp">Simple design, collective ownership</p><p>Review a pull request that passes every test and is still wrong. Then prime the same ticket so it never gets written that way.</p></div></li>
+<li><span class="t">3:10</span><div><h3>From one agent to a team of them</h3><p class="xp">Small releases, continuous integration</p><p>A demo of managers, parallel developers and human approval gates, and why you shouldn't start there.</p></div></li>
+<li><span class="t">3:35</span><div><h3>Retrospective and the week ahead</h3><p class="xp">Retrospectives</p><p>Ask the agent what got in its way, turn one answer into a lasting change, and write your plan for trying this at work.</p></div></li>
+</ol>
+</section>
+
+<section aria-labelledby="leave-h">
+<p class="eyebrow">You'll leave with</p>
+<h2 id="leave-h">A way of working you can use on Monday.</h2>
+<div class="grid three" style="margin-top:24px">
+<div class="card"><h3>One verified ticket</h3><p>You'll have taken a ticket from conversation to a verified pull request with one agent, start to finish.</p></div>
+<div class="card"><h3>Your definition of done</h3><p>A short, written definition of done in your repo's agent instructions, and a plan to turn it into checks the agent can't skip.</p></div>
+<div class="card"><h3>A one-week plan</h3><p>One real ticket at work, one agent, your definition of done and one retrospective at the end of the week.</p></div>
+</div>
+</section>
+
+<section class="grid two" aria-label="Who it's for">
+<div>
+<p class="eyebrow">Who it's for</p>
+<h2>Developers and the people who lead them.</h2>
+<ul class="check" style="margin-top:16px">
+<li>Working developers and tech leads who've tried coding agents and want results they can trust.</li>
+<li>Engineering managers who still code and need to know how this fits a real team's process.</li>
+<li>You don't need agent experience. You do need to be comfortable with Git, tests and a terminal.</li>
+</ul>
+</div>
+<div>
+<p class="eyebrow">What it isn't</p>
+<h2>No prompt tricks, no hype.</h2>
+<ul class="check cross" style="margin-top:16px">
+<li>It isn't a prompt-engineering class or a tour of the latest tools.</li>
+<li>It isn't about building AI products. It's about building software with AI.</li>
+<li>It isn't about replacing your team's review. You'll still read every line, and so will they.</li>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="team-h">
+<div class="bring">
+<p class="eyebrow">For engineering teams</p>
+<h2 id="team-h">Bring it to your organization.</h2>
+<p class="section-note" style="margin:0">A private version runs on your own code, your own tickets and your own process, with the tools your company has approved.</p>
+<ol>
+<li><b>Your repository, your tickets.</b> We work on real work, after a security and access review.</li>
+<li><b>The team parts.</b> A complete system for every developer, review norms, and the human gates on the way to production.</li>
+<li><b>A follow-up retrospective.</b> Two weeks later, on the work your team actually did.</li>
+</ol>
+<p style="margin:18px 0 0"><a href="https://calendar.app.google/BnHiCyt4YvUnsPoS7" target="_blank" rel="noopener" data-goatcounter-click="workshops/xp/team-call" data-goatcounter-title="XP in a Box: book a team call">Book a 30-minute call to talk about your team →</a></p>
+</div>
+</section>
+
+<section class="about" aria-labelledby="who-h">
+<img class="photo" src="../joseph.jpg" width="180" height="180" alt="Joseph Cava">
+<div>
+<p class="eyebrow">Who's running it · Joseph Cava</p>
+<h2 id="who-h">XP since 2002. Agents since they could do the work.</h2>
+<p style="margin-top:16px">In 2002 I joined a biotech startup whose engineering team practiced the full suite of extreme programming: daily pairing, no requirements documents or big up-front design, and a deployable product every two weeks. One of the people I paired with had been a coach on the first Scrum team. Two years later, our development manager wrote that I</p>
+<blockquote class="letter">"understood how to drive and how to navigate."</blockquote>
+<p>I've followed XP ever since, as a developer, principal engineer and VP of Engineering, and taught it to other organizations. When I started working with AI agents, I didn't want a new method. I wanted to know whether an agent could join the way we already worked.</p>
+<p>Today I run teams of AI agents that take tickets, work test-first, prove their work in a running system and go through normal human review. I built my own platform, AlwaysBuilt, on the same principles. This workshop is what I've learned, without the hype.</p>
+<div class="stats">
+<div><b>35+</b><span>years building software</span></div>
+<div><b>2002</b><span>practicing XP since</span></div>
+<div><b>3</b><span><a href="../../talks/">talks</a> on working with agents</span></div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="faq-h">
+<p class="eyebrow">Questions</p>
+<h2 id="faq-h" style="margin-bottom:20px">Before you sign up</h2>
+<details>
+<summary>Do I need experience with AI agents?</summary>
+<p>No. If you've used one a little, good. If not, the setup check before the day gets you running. You do need to be comfortable with Git, a terminal and running tests.</p>
+</details>
+<details>
+<summary>Which agent tool do we use?</summary>
+<p>Claude Code, because it's what most workplaces are adopting. The practices work with any capable coding agent, and I use others myself, but a hands-on afternoon goes better when everyone uses the same one.</p>
+</details>
+<details>
+<summary>What do I need?</summary>
+<p>A laptop with Git, Claude Code and the sample project installed. A setup check goes out a few days before, so nobody spends the workshop installing things.</p>
+</details>
+<details>
+<summary>Can I use my own code?</summary>
+<p>Not in the public workshop: everyone works on the same sample project, so the exercises line up. The private team version runs on your own code.</p>
+</details>
+<details>
+<summary>Is it recorded?</summary>
+<p>No. It's hands-on and mostly in pairs, and it works best as a conversation.</p>
+</details>
+<details>
+<summary>What if I can't make it after signing up?</summary>
+<p><mark class="todo">Your refund or transfer policy.</mark></p>
+</details>
+</section>
+
+<section class="signup" id="signup" aria-labelledby="signup-h">
+<div>
+<p class="eyebrow">Get notified</p>
+<h2 id="signup-h">16 seats. <mark class="todo">Price</mark>.</h2>
+<p class="section-note">Tell me a little about where you are with AI agents and what you'd like to get out of the afternoon.</p>
+<ul class="check">
+<li>Dates coming soon. Sign up and you'll be the first to know.</li>
+<li><mark class="todo">Live on Zoom, or in Boise</mark></li>
+<li>When dates are set, you'll get an email with a link to save your seat, and the setup check.</li>
+</ul>
+</div>
+<!-- Placeholder: wire this form to the sign-up store and payment link, as with the business-owner workshop. -->
+<form id="signup-form" action="#" method="post">
+<div class="row">
+<div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+</div>
+<div class="row">
+<div><label for="company">Company</label><input id="company" name="company" autocomplete="organization"></div>
+<div>
+<label for="role">Role</label>
+<select id="role" name="role">
+<option>Developer</option><option>Tech lead</option><option>Engineering manager</option><option>Other</option>
+</select>
+</div>
+</div>
+<label for="experience">How much have you used coding agents?</label>
+<select id="experience" name="experience">
+<option>Not yet</option><option>A little</option><option>Regularly</option><option>Every day</option>
+</select>
+<label for="goal">What would you most like to get out of the afternoon?
+<span class="hint">A sentence or two. For example: "I want to trust what the agent says is done."</span></label>
+<textarea id="goal" name="goal" required></textarea>
+<label for="team">Interested in a private version for your team?</label>
+<select id="team" name="team">
+<option>Not right now</option><option>Maybe, tell me more</option><option>Yes, let's talk</option>
+</select>
+<button class="btn primary lg" type="submit">Notify me</button>
+<p class="fine">I'll only use your details for this workshop and to follow up about it.</p>
+</form>
+</section>
+
+</div>
+</main>
+
+<footer>
+<div class="inner">
+<p>© 2026 Joseph Cava · Boise, Idaho · <a href="../../">Home</a> · <a href="../">All workshops</a></p>
+<p><a href="https://calendar.app.google/BnHiCyt4YvUnsPoS7" target="_blank" rel="noopener" data-goatcounter-click="workshops/xp/book-call" data-goatcounter-title="Book a 30-minute call (XP in a Box)">Rather talk first? Book a 30-minute call.</a></p>
+</div>
+</footer>
+
+<script src="../../assets/theme.js"></script>
+<script>
+  // Sign-ups aren't connected yet: keep the form from submitting to nowhere.
+  document.getElementById('signup-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: 'workshops/xp/signup-submit', title: 'XP in a Box sign-up submitted', event: true });
+    }
+    var b = this.querySelector('button');
+    b.textContent = 'Sign-ups open soon';
+    b.disabled = true;
+  });
+</script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
