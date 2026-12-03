@@ -1,0 +1,163 @@
+# AlwaysBuilt - Deploy
+#
+# Deploys files from this repository to your AlwaysBuilt project
+# through the AlwaysBuilt API.
+#
+# Required secrets:
+# - ALWAYSBUILT_API_URL:      Your API URL
+# - ALWAYSBUILT_PROJECT_ID:   Your project ID (from the builder)
+# - ALWAYSBUILT_DEPLOY_TOKEN: Deploy token for this project (from the builder)
+#
+# Repos wired up before 2026-09-28 use the SimpleBiz_* secret names —
+# the script falls back to them, so both sets keep working.
+#
+# Framework apps (React, Vue, Svelte, Astro...): uncomment the build steps
+# below, set DEPLOY_DIR to your build output folder (usually "dist"),
+# and set HASHED_ASSETS_DIR to "assets".
+
+name: Deploy to AlwaysBuilt
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_DIR: "."          # framework apps: "dist"
+      HASHED_ASSETS_DIR: ""    # framework apps: "assets" (long-term caching)
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # --- Framework apps: uncomment to build before deploying ---
+      # - name: Set up Node
+      #   uses: actions/setup-node@v4
+      #   with:
+      #     node-version: 22
+      #     cache: npm
+      # - name: Build
+      #   run: npm ci && npm run build
+
+      - name: Deploy via AlwaysBuilt API
+        env:
+          API_URL: ${{ secrets.ALWAYSBUILT_API_URL }}
+          PROJECT_ID: ${{ secrets.ALWAYSBUILT_PROJECT_ID }}
+          DEPLOY_TOKEN: ${{ secrets.ALWAYSBUILT_DEPLOY_TOKEN }}
+          LEGACY_API_URL: ${{ secrets.SIMPLEBIZ_API_URL }}
+          LEGACY_PROJECT_ID: ${{ secrets.SIMPLEBIZ_PROJECT_ID }}
+          LEGACY_DEPLOY_TOKEN: ${{ secrets.SIMPLEBIZ_SERVICE_TOKEN }}
+        run: |
+          echo "🚀 Deploying to AlwaysBuilt..."
+
+          API_URL="${API_URL:-$LEGACY_API_URL}"
+          PROJECT_ID="${PROJECT_ID:-$LEGACY_PROJECT_ID}"
+          DEPLOY_TOKEN="${DEPLOY_TOKEN:-$LEGACY_DEPLOY_TOKEN}"
+
+          echo "   Project: $PROJECT_ID"
+          echo "   Folder:  $DEPLOY_DIR"
+
+          API_URL="${API_URL%/}"
+          cd "$DEPLOY_DIR"
+
+          get_content_type() {
+            local name="${1,,}"
+            case "$name" in
+              *.html|*.htm)   echo "text/html; charset=utf-8" ;;
+              *.css)          echo "text/css; charset=utf-8" ;;
+              *.js|*.mjs)     echo "text/javascript; charset=utf-8" ;;
+              *.json|*.map)   echo "application/json" ;;
+              *.webmanifest)  echo "application/manifest+json" ;;
+              *.png)          echo "image/png" ;;
+              *.jpg|*.jpeg)   echo "image/jpeg" ;;
+              *.gif)          echo "image/gif" ;;
+              *.webp)         echo "image/webp" ;;
+              *.avif)         echo "image/avif" ;;
+              *.svg)          echo "image/svg+xml" ;;
+              *.ico)          echo "image/x-icon" ;;
+              *.woff)         echo "font/woff" ;;
+              *.woff2)        echo "font/woff2" ;;
+              *.ttf)          echo "font/ttf" ;;
+              *.otf)          echo "font/otf" ;;
+              *.pdf)          echo "application/pdf" ;;
+              *.txt|*.md)     echo "text/plain; charset=utf-8" ;;
+              *.xml)          echo "application/xml" ;;
+              *)              echo "application/octet-stream" ;;
+            esac
+          }
+
+          get_cache_control() {
+            local name="${1,,}"
+            if [ -n "$HASHED_ASSETS_DIR" ] && [[ "$1" == "$HASHED_ASSETS_DIR"/* ]]; then
+              echo "public, max-age=31536000, immutable"
+              return
+            fi
+            case "$name" in
+              *.html|*.htm|*.css|*.js|*.mjs|*.json|*.webmanifest) echo "no-cache" ;;
+              *) echo "public, max-age=86400" ;;
+            esac
+          }
+
+          ERROR_COUNT=0
+          FILE_COUNT=0
+
+          while IFS= read -r -d '' file; do
+            filepath="${file#./}"
+            encoded_path=$(jq -rn --arg p "$filepath" '$p | split("/") | map(@uri) | join("/")')
+            content_type=$(get_content_type "$filepath")
+            cache_control=$(get_cache_control "$filepath")
+            echo "  Uploading: $filepath ($content_type) [cache: $cache_control]"
+
+            # Remove the Origin header once the API accepts token-authenticated
+            # requests without it.
+            API_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
+              -H "Authorization: Bearer $DEPLOY_TOKEN" \
+              -H "Content-Type: application/json" \
+              -H "Origin: https://app.alwaysbuilt.com" \
+              "$API_URL/v1/files/$PROJECT_ID/$encoded_path")
+
+            HTTP_STATUS=$(echo "$API_RESPONSE" | tail -n1)
+            RESPONSE=$(echo "$API_RESPONSE" | sed '$d')
+            UPLOAD_URL=$(echo "$RESPONSE" | jq -r '.url // empty' 2>/dev/null || true)
+
+            if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ] && [ -n "$UPLOAD_URL" ]; then
+              S3_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X PUT \
+                -T "$file" \
+                -H "Content-Type: $content_type" \
+                -H "Cache-Control: $cache_control" \
+                "$UPLOAD_URL")
+
+              if [ "$S3_CODE" -ge 200 ] && [ "$S3_CODE" -lt 300 ]; then
+                echo "    ✅ uploaded ($S3_CODE)"
+                FILE_COUNT=$((FILE_COUNT + 1))
+              else
+                echo "    ❌ upload failed (HTTP $S3_CODE)"
+                ERROR_COUNT=$((ERROR_COUNT + 1))
+              fi
+            else
+              echo "    ❌ API returned HTTP $HTTP_STATUS — no upload URL"
+              if [ -n "$RESPONSE" ]; then
+                echo "    ↳ $(echo "$RESPONSE" | jq -c '.' 2>/dev/null || echo "$RESPONSE")"
+              fi
+              ERROR_COUNT=$((ERROR_COUNT + 1))
+            fi
+          done < <(find . -type f \
+                     \( -path './.well-known/*' -o -not -path '*/.*' \) \
+                     -not -path './node_modules/*' \
+                     -not -path './portal-files/*' \
+                     -not -name 'README.md' \
+                     -not -name 'CLAUDE.md' \
+                     -not -name 'AGENTS.md' \
+                     -print0)
+
+          if [ "$ERROR_COUNT" -gt 0 ]; then
+            echo ""
+            echo "❌ Deployment failed: $ERROR_COUNT file(s) could not be uploaded"
+            echo "   Verify the ALWAYSBUILT_PROJECT_ID and ALWAYSBUILT_DEPLOY_TOKEN secrets."
+            exit 1
+          fi
+
+          echo "✅ Deployed $FILE_COUNT files to AlwaysBuilt."
