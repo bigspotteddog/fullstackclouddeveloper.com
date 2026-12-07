@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>AI Pair Rotation</title>
+<meta name="description" content="Pair rotation treats your attention like a single CPU shared by several agents. It works until one hard problem takes every time slice and the others starve.">
+<meta property="og:type" content="article">
+<meta name="author" content="Joseph Cava">
+<meta property="article:author" content="Joseph Cava">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="og:title" content="AI Pair Rotation">
+<meta property="og:description" content="Pair rotation treats your attention like a single CPU shared by several agents. It works until one hard problem takes every time slice and the others starve.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/talks/ai-pair-rotation/">
+<meta property="og:image" content="https://fullstackclouddeveloper.com/talks/ai-pair-rotation/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Title card: AI Pair Rotation. CPU scheduling and thread starvation.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/talks/ai-pair-rotation/">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #F5F2EA;
+  --surface: #FBF9F4;
+  --surface-2: #EAE3D3;
+  --line: #DDD5C4;
+  --text: #1B2436;
+  --muted: #4A5263;
+  --accent: #E8833A;
+  --accent-text: #A4471A;
+  --go-bg: #FBE6D6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121A2B;
+    --surface: #1C2740;
+    --surface-2: #24314D;
+    --line: #2E3B57;
+    --text: #F2EEE4;
+    --muted: #B9C2D3;
+    --accent: #E8833A;
+    --accent-text: #F0A066;
+    --go-bg: #3A2A22;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121A2B;
+  --surface: #1C2740;
+  --surface-2: #24314D;
+  --line: #2E3B57;
+  --text: #F2EEE4;
+  --muted: #B9C2D3;
+  --accent: #E8833A;
+  --accent-text: #F0A066;
+  --go-bg: #3A2A22;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* ---------- layout ---------- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+@media (min-width: 1100px) { .wrap { grid-template-columns: 240px minmax(0, 720px); padding: 0 32px; justify-content: center; } }
+main { min-width: 0; padding-bottom: 96px; }
+
+/* ---------- hero ---------- */
+.hero { background: #121A2B; color: #F2EEE4; padding: 96px 0 72px; position: relative; }
+.hero .inner { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 1100px) { .hero .inner { padding: 0 32px; } }
+.hero .bar { width: 96px; height: 8px; background: var(--accent); margin-bottom: 40px; }
+.hero .eyebrow { color: #F0A066; }
+.hero h1 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: clamp(48px, 9vw, 112px); line-height: 1.0; letter-spacing: -0.02em; margin: 12px 0 20px; }
+.hero .sub { font-size: clamp(20px, 2.6vw, 28px); color: #D3D9E4; margin: 0; max-width: 760px; line-height: 1.4; }
+.byline { margin-top: 28px; font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.08em; color: #8C97AB; }
+
+.eyebrow { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-text); }
+
+.talk-links { margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font: 600 14px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.06em; }
+.talk-links a { color: #F0A066; text-decoration: none; border-bottom: 1px solid rgba(240,160,102,0.4); padding-bottom: 2px; }
+.talk-links a:hover { color: #F2EEE4; border-bottom-color: #F2EEE4; }
+@media print { .talk-links { display: none; } }
+
+/* ---------- toc ---------- */
+.toc { display: none; }
+@media (min-width: 1100px) {
+  .toc { display: block; position: sticky; top: 32px; align-self: start; padding-top: 64px; max-height: calc(100vh - 32px); overflow: auto; }
+}
+.toc ol { list-style: none; padding: 0; margin: 16px 0 0; }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 6px 0 6px 14px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.4; }
+.toc a:hover { color: var(--text); }
+.toc a.on { color: var(--text); border-left-color: var(--accent); font-weight: 600; }
+.toc-mobile { margin-top: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+@media (min-width: 1100px) { .toc-mobile { display: none; } }
+.toc-mobile summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
+.toc-mobile ol { margin: 12px 0 4px; padding-left: 20px; font-size: 16px; }
+.toc-mobile a { color: var(--text); text-decoration: none; }
+
+/* ---------- article typography ---------- */
+main h2 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -0.01em; margin: 80px 0 20px; padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+main h2:first-of-type { margin-top: 64px; }
+main p { margin: 0 0 20px; }
+main ul, main ol { margin: 0 0 22px; padding-left: 24px; }
+main li { margin-bottom: 10px; }
+main li::marker { color: var(--accent-text); font-weight: 600; }
+main strong { font-weight: 600; }
+a { color: var(--accent-text); }
+
+blockquote { margin: 28px 0; padding: 4px 0 4px 24px; border-left: 4px solid var(--accent); font-family: 'Space Grotesk', Arial, sans-serif; font-size: 22px; line-height: 1.4; font-weight: 500; }
+blockquote p { margin: 0; }
+
+.table-wrap { overflow-x: auto; margin: 28px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { background: var(--surface-2); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
+td:first-child { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 700; font-size: 18px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .table-wrap thead { display: none; }
+  .table-wrap tr { display: block; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .table-wrap tr:last-child { border-bottom: none; }
+  .table-wrap td { display: block; padding: 2px 0; border: none; }
+  .table-wrap td:first-child { margin-bottom: 6px; }
+  .table-wrap td[data-label]::before { content: attr(data-label); display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); margin-top: 6px; }
+}
+
+/* pump metaphor */
+.pump { margin: 28px 0; background: #E8833A; color: #121A2B; border-radius: 16px; padding: 28px 28px; }
+.pump p { margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: clamp(22px, 3vw, 28px); line-height: 1.3; font-weight: 600; }
+.pump .after { margin-top: 10px; font-family: 'Inter', Arial, sans-serif; font-size: 17px; font-weight: 500; line-height: 1.5; }
+
+/* principles */
+.principles { list-style: none; padding: 0; margin: 28px 0; counter-reset: p; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.principles li { counter-increment: p; position: relative; margin: 0; padding: 16px 20px 16px 64px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.principles li:last-child { border-bottom: none; }
+.principles li::before { content: counter(p); position: absolute; left: 22px; top: 14px; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 22px; font-weight: 700; color: var(--accent-text); }
+
+/* seven questions */
+.qs { list-style: none; padding: 0; margin: 28px 0; counter-reset: q; }
+.qs li { counter-increment: q; position: relative; margin: 0; padding: 14px 0 14px 52px; border-bottom: 1px solid var(--line); }
+.qs li::before { content: counter(q, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; color: var(--accent-text); }
+.qs .say { display: block; font-size: 19px; font-weight: 500; line-height: 1.45; }
+.qs .why { display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; color: var(--muted); }
+.qs li.go { background: var(--go-bg); border-bottom: none; border-radius: 12px; margin-top: 8px; padding-left: 64px; padding-right: 16px; }
+.qs li.go::before { left: 16px; }
+.qs li.go .say { font-weight: 600; }
+
+.callout { margin: 28px 0; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 24px; }
+.callout p:last-child { margin-bottom: 0; }
+.callout .eyebrow { display: block; margin-bottom: 8px; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 28px 0; }
+.steps li { counter-increment: s; position: relative; margin: 0; padding: 14px 0 14px 56px; border-bottom: 1px solid var(--line); font-size: 19px; font-weight: 500; }
+.steps li:last-child { border-bottom: none; }
+.steps li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; color: var(--accent-text); }
+
+/* closing */
+.closing { margin-top: 56px; background: #121A2B; color: #F2EEE4; border-radius: 18px; padding: 40px 32px; }
+.closing p { margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: clamp(22px, 3vw, 30px); line-height: 1.3; font-weight: 600; }
+.closing .after { margin-top: 14px; font-family: 'Inter', Arial, sans-serif; font-size: 17px; font-weight: 400; color: #B9C2D3; line-height: 1.6; }
+
+/* license footer */
+.license { border-top: 1px solid var(--line); padding: 28px 16px 48px; text-align: center; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.license p { margin: 0 auto; max-width: 720px; }
+.license .disclaimer { margin-bottom: 10px; font-style: italic; }
+
+/* theme toggle */
+.theme { position: absolute; right: 16px; top: 16px; z-index: 10; background: rgba(18,26,43,0.85); color: #F2EEE4; border: 1px solid #2E3B57; border-radius: 999px; padding: 6px 14px; font: 600 12px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.1em; cursor: pointer; }
+
+@media print {
+  .theme, .toc, .toc-mobile { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .hero { background: none; color: #000; padding: 0 0 24px; }
+  .hero .sub, .byline { color: #333; }
+  .wrap { display: block; }
+  main h2 { break-after: avoid; }
+  .table-wrap, .qs, .principles, .pump, blockquote { break-inside: avoid; }
+}
+.chart { margin: 32px auto; max-width: 560px; }
+.chart img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.chart figcaption { color: var(--muted); font-size: 15px; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<div class="bar"></div>
+<div class="eyebrow">Working with several agents</div>
+<h1>AI Pair Rotation</h1>
+<p class="sub">CPU scheduling and thread starvation.</p>
+<p class="talk-links"><a href="../">All talks</a><a href="../../">fullstackclouddeveloper.com</a></p>
+<p class="byline">Joseph Cava · Dec 6, 2026 · 5 min read</p>
+</div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc" aria-label="Contents">
+<div class="eyebrow">Contents</div>
+<ol id="toc-list">
+<li><a href="#context">Context switching and productivity</a></li>
+<li><a href="#starvation">Thread starvation</a></li>
+<li><a href="#adaptive">Adaptive scheduling</a></li>
+<li><a href="#benefit">The engineering benefit</a></li>
+<li><a href="#cooperative">Cooperative multitasking</a></li>
+<li><a href="#later">A note added later</a></li>
+</ol>
+</nav>
+
+<main>
+
+<details class="toc-mobile">
+<summary>Contents</summary>
+<ol>
+<li><a href="#context">Context switching and productivity</a></li>
+<li><a href="#starvation">Thread starvation</a></li>
+<li><a href="#adaptive">Adaptive scheduling</a></li>
+<li><a href="#benefit">The engineering benefit</a></li>
+<li><a href="#cooperative">Cooperative multitasking</a></li>
+<li><a href="#later">A note added later</a></li>
+</ol>
+</details>
+
+<p>AI pair rotation is analogous to a single-core processor managing multiple threads. The human engineer is the shared processing resource, and each AI-assisted engineering initiative is an independently executing thread that periodically requires human attention.</p>
+
+<p>When working with an agent, I act as the navigator, developing shared understanding, discussing design decisions and establishing the next objective. Once the agent begins implementing, testing or investigating independently, I rotate to another agent.</p>
+
+<p>Rather than waiting for an agent to finish, I utilize that otherwise idle time to advance another initiative. Each agent continues executing independently while I work with another.</p>
+
+<h2 id="context">Context switching and productivity</h2>
+
+<p>Context switching is not free. Each time I rotate between initiatives, I must reestablish enough context to continue effectively. However, this overhead can be considerably smaller than the time I would otherwise spend waiting for an individual agent.</p>
+
+<p>The productivity gain does not require each initiative to progress faster than traditional development. It comes from overlapping independent execution across multiple initiatives while remaining actively involved in each.</p>
+
+<h2 id="starvation">Thread starvation</h2>
+
+<p>There is a natural limit to how many initiatives can operate concurrently. In my experience, that is typically two or three, although it varies with the nature of the work.</p>
+
+<p>Independent execution creates opportunities for productive rotation. Intensive collaboration consumes the available time slices, leaving other agents waiting.</p>
+
+<figure class="chart">
+<img src="thread-starvation.png" width="2160" height="2700" loading="lazy" alt="Two scheduling timelines. Pair rotation: three agents alternate short blocks of pairing with you and long blocks of working on their own, while you pair with each in turn. Thread starvation: you pair continuously with agent 1, while agents 2 and 3 work on their own for a while and then wait for you for the rest of the timeline.">
+<figcaption>Illustrative scheduling timelines.</figcaption>
+</figure>
+
+<p>When an initiative becomes particularly demanding, it requires more of my attention. The intervals available for other initiatives become shorter or disappear altogether. Eventually, the other agents exhaust their independent work and wait for direction.</p>
+
+<p>This is thread starvation. Adding more agents does not create additional human processing capacity.</p>
+
+<p>Productivity therefore does not necessarily decline along a graceful curve as more agents are added. There can be a cliff where additional agents contribute little because the available time slices have been exhausted.</p>
+
+<h2 id="adaptive">Adaptive scheduling</h2>
+
+<p>Unlike a conventional CPU scheduler, I am not concerned with distributing processing time fairly. I allocate my attention according to the complexity, uncertainty and importance of the work.</p>
+
+<p>Sometimes I rotate between three initiatives. Sometimes I can accommodate four or five. Other times, a particularly challenging problem requires continuous one-on-one pairing for an entire day.</p>
+
+<p>Allowing other agents to wait is not a failure of the operating model. It is an appropriate scheduling decision.</p>
+
+<h2 id="benefit">The engineering benefit</h2>
+
+<p>The objective is not to maximize agent utilization at the expense of human involvement. Remaining involved allows me to:</p>
+
+<ul>
+<li>Detect deviations in direction before substantial rework accumulates.</li>
+<li>Participate in architectural and implementation decisions.</li>
+<li>Retain knowledge of how the software was built.</li>
+<li>Maintain engineering quality and ownership.</li>
+</ul>
+
+<blockquote><p>Pair rotation increases productivity by utilizing otherwise idle human time, not by eliminating human involvement. Thread starvation tells me when I have exhausted that opportunity.</p></blockquote>
+
+<p>The goal is not to keep every agent busy. It is to make the most effective use of my attention while maintaining engineering discipline across multiple initiatives.</p>
+
+<h2 id="cooperative">Cooperative multitasking</h2>
+
+<p>When I first began rotating between agents, I left their permission prompts enabled. Having the agents periodically stop and ask whether they could perform an action gave me more frequent opportunities to interact with them. This helped me develop a rhythm for rotating between initiatives.</p>
+
+<p>As I became more comfortable with pair rotation, I turned those prompts off. I now generally let an agent execute a single task to completion before returning to it.</p>
+
+<p>Some tasks take longer than others, so the available time slices aren’t uniform. I rotate according to the needs of the work rather than according to a fixed schedule.</p>
+
+<p>The result resembles cooperative multitasking. An agent yields when it completes its task or needs my involvement. I use its independent execution time to work with other agents.</p>
+
+<p>The scheduling mechanism evolved naturally as I became more experienced with the process.</p>
+
+<h2 id="later">A note added later</h2>
+
+<p>How long an agent runs on its own depends on the work, and on how well it was primed, through the ticket or through our discussion. A well-primed ticket can keep an agent busy for a long stretch. The quick ones, deploy this, look up that, how does this work, how can we fix that, come back fast and need me again sooner. (More on that in <a href="../priming-the-pump/">Priming the Pump</a>.)</p>
+
+<p>Thread starvation also doesn’t mean my output drops. It concentrates. The other day I worked with one agent while the rest sat idle, and we opened 18 pull requests. Two more came the next morning, when I picked the session back up to merge and deploy. The pull requests keep coming. It’s the other initiatives that stall.</p>
+
+<p>How the rest of my agent fleet works is in <a href="../the-agent-drives-i-navigate/">The Agent Drives, I&nbsp;Navigate</a>.</p>
+
+</main>
+</div>
+
+<footer class="license">
+<p class="disclaimer">These are my own views and don't represent any employer.</p>
+<p>© 2026 Joseph Cava. This work is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. You may share and adapt it with credit.</p>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  document.getElementById('theme').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    if (!cur) cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc-list a'));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var heads = Array.prototype.slice.call(document.querySelectorAll('main h2[id]'));
+  if (!('IntersectionObserver' in window)) return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove('on'); });
+        var a = map[en.target.id]; if (a) a.classList.add('on');
+      }
+    });
+  }, { rootMargin: '0px 0px -75% 0px' });
+  heads.forEach(function (h) { obs.observe(h); });
+})();
+</script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
