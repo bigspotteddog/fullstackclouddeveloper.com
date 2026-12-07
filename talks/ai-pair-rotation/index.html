@@ -192,6 +192,7 @@ td:first-child { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 7
   main h2 { break-after: avoid; }
   .table-wrap, .qs, .principles, .pump, blockquote { break-inside: avoid; }
 }
+main > .intro { margin-top: 64px; }
 .chart { margin: 32px auto; max-width: 560px; }
 .chart img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
 .chart figcaption { color: var(--muted); font-size: 15px; text-align: center; margin-top: 10px; }
@@ -240,11 +241,13 @@ td:first-child { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 7
 </ol>
 </details>
 
+<div class="intro">
 <p>AI pair rotation is analogous to a single-core processor managing multiple threads. The human engineer is the shared processing resource, and each AI-assisted engineering initiative is an independently executing thread that periodically requires human attention.</p>
 
 <p>When working with an agent, I act as the navigator, developing shared understanding, discussing design decisions and establishing the next objective. Once the agent begins implementing, testing or investigating independently, I rotate to another agent.</p>
 
 <p>Rather than waiting for an agent to finish, I utilize that otherwise idle time to advance another initiative. Each agent continues executing independently while I work with another.</p>
+</div>
 
 <h2 id="context">Context switching and productivity</h2>
 
