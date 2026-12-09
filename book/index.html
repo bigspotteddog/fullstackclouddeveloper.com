@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>The Agent Drives; I Navigate · Joseph Cava</title>
+<meta name="description" content="A book in progress on working with AI agents the way good engineering teams already work. Follow it as it's written: chapters start as articles.">
+<meta name="author" content="Joseph Cava">
+<meta name="alwaysbuilt-project-id" content="c0762868-542d-40e5-ab16-855ed7300e2a">
+<meta name="alwaysbuilt-org" content="josephc">
+<meta name="alwaysbuilt-project" content="fullstackclouddeveloper-website">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Agent Drives; I Navigate">
+<meta property="og:description" content="A book in progress on working with AI agents the way good engineering teams already work. Follow it as it's written.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/book/">
+<meta property="og:image" content="https://fullstackclouddeveloper.com/book/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Title card: The Agent Drives; I Navigate. A book in progress by Joseph Cava.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/book/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Book page: shares the workshop page's parts (hero, sign-up form). */
+.btn { font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; letter-spacing: 0; font-size: 15px; }
+.btn.lg { font-size: 17px; padding: 15px 24px; }
+.hero .actions { margin-top: 32px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 32px; padding-top: 20px; border-top: 1px solid #2E3B57; color: #B9C2D3; font-size: 16px; }
+.hero .facts b { color: #F2EEE4; font-weight: 600; }
+mark.todo { background: #FFE58A; color: #1B2436; padding: 0 4px; border-radius: 3px; }
+main h3 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 22px; line-height: 1.2; margin: 0 0 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.card p { margin: 0; color: var(--muted); }
+.grid { display: grid; gap: 16px; }
+@media (min-width: 760px) { .grid.three { grid-template-columns: repeat(3, 1fr); } .grid.two { grid-template-columns: 1fr 1fr; gap: 40px; } }
+.familiar { display: grid; gap: 12px; }
+@media (min-width: 760px) { .familiar { grid-template-columns: 1fr 1fr; } }
+.familiar div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+.familiar div::before { content: "✕ "; color: var(--accent-text); font-weight: 700; }
+.num { font: 700 36px/1 'Space Grotesk', sans-serif; color: var(--accent-text); margin-bottom: 10px; }
+.bring { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 16px; padding: 28px; }
+.bring ol { margin: 16px 0 0; padding-left: 22px; }
+.bring li { margin-bottom: 8px; }
+ul.check { list-style: none; padding: 0; margin: 0; }
+ul.check li { padding-left: 28px; position: relative; margin-bottom: 10px; }
+ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-text); font-weight: 700; }
+ul.check.cross li::before { content: "–"; color: var(--muted); }
+.about { display: grid; gap: 28px; }
+@media (min-width: 760px) { .about { grid-template-columns: 180px 1fr; gap: 36px; } }
+.photo { display: block; width: 180px; height: 180px; border-radius: 16px; object-fit: cover; background: var(--surface); }
+.about p { margin: 0 0 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font: 700 30px/1.1 'Space Grotesk', sans-serif; color: var(--accent-text); }
+.stats span { color: var(--muted); font-size: 15px; }
+details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+details:first-of-type { border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--accent-text); font-size: 22px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--muted); margin: 10px 0 0; max-width: 720px; }
+.signup { background: #121A2B; color: #F2EEE4; border: 1px solid #2E3B57; border-radius: 20px; padding: 32px 20px; }
+@media (min-width: 760px) { .signup { padding: 44px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; } }
+.signup .eyebrow { color: #F0A066; }
+.signup h2 { color: #F2EEE4; }
+.signup .section-note { color: #B9C2D3; }
+.signup ul.check li { color: #D3D9E4; }
+.signup ul.check li::before { color: #F0A066; }
+.signup h3 { color: #F2EEE4; font-size: 18px; margin: 24px 0 12px; }
+form { background: var(--surface); color: var(--text); border-radius: 16px; padding: 24px; margin-top: 24px; }
+@media (min-width: 760px) { form { margin-top: 0; } }
+label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 6px; }
+.hint { font-weight: 400; color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
+input, textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); margin-bottom: 16px; }
+textarea { min-height: 104px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.row { display: grid; gap: 0 14px; }
+@media (min-width: 520px) { .row { grid-template-columns: 1fr 1fr; } }
+form .btn { border: 0; cursor: pointer; }
+.fine { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+.agenda { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.agenda li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 4px 20px; }
+@media (min-width: 760px) { .agenda li { grid-template-columns: 110px 1fr; } }
+.agenda .t { font: 600 14px/1.4 'JetBrains Mono', monospace; color: var(--accent-text); }
+.agenda h3 { margin: 0 0 2px; }
+.agenda .xp { font-size: 14px; color: var(--accent-text); font-weight: 600; margin: 0 0 4px; }
+.agenda p { margin: 0; color: var(--muted); }
+.agenda li.break { background: transparent; border-style: dashed; padding: 10px 20px; }
+.xptable { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 16px; }
+.xptable th, .xptable td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.xptable th { font: 600 13px/1.3 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.xptable td:first-child { font-weight: 600; white-space: nowrap; }
+@media (max-width: 520px) { .xptable td:first-child { white-space: normal; } }
+blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px solid var(--accent); font-style: italic; color: var(--text); }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<p class="crumbs"><a href="../">Joseph Cava</a> / Book</p>
+<div class="bar"></div>
+<p class="eyebrow">A book in progress</p>
+<h1>The Agent Drives; I&nbsp;Navigate</h1>
+<p class="sub">Working with AI agents the way good engineering teams already work. The agents write the code. You keep the judgment: what to build, how it should work, and whether it's done and right.</p>
+<div class="actions"><a class="btn primary lg" href="#signup" data-goatcounter-click="book/follow/hero" data-goatcounter-title="Book: follow it (hero)">Follow the book</a></div>
+</div>
+</header>
+
+<main>
+<div class="inner">
+
+<section aria-labelledby="idea-h">
+<p class="eyebrow">The idea</p>
+<h2 id="idea-h">Things anyone can do now</h2>
+<p class="section-note">Most developers use AI for autocomplete, or to write some of the code. It can already do much more than that, and most people don't know it yet. You don't need a new product to get there: a coding agent, your ticket board, Git and CI are enough.</p>
+<p class="section-note">The book shows how, from my own work: priming the conversation before any code, test-first in a running system, gates that check the evidence instead of trusting the agent's word, small pull requests people actually review, and retrospectives that make every future agent better. It's extreme programming, applied to a new kind of team.</p>
+</section>
+
+<section aria-labelledby="read-h">
+<p class="eyebrow">Read it as it's written</p>
+<h2 id="read-h">Chapters start as articles</h2>
+<p class="section-note">I write about what comes up in real work and in conversations with other engineers, then fold it into the book. These are published so far:</p>
+<ul class="talks">
+<li class="talk">
+<p class="meta">Chapter 1 · Expecting It to Fail</p>
+<h3><a href="../talks/done-and-right/">Done and Right</a></h3>
+<p>A pull request written 100% by AI passed every test and was still wrong.</p>
+</li>
+<li class="talk">
+<p class="meta">Chapter 1 · Expecting It to Fail</p>
+<h3><a href="../talks/from-hello-to-agent/">From &ldquo;Hello&rdquo; to Agent</a></h3>
+<p>Build an agent from scratch in eight curl commands. An agent is a loop, a function and a human who says yes.</p>
+</li>
+<li class="talk">
+<p class="meta">Chapter 2 · The Agent Drives; I Navigate</p>
+<h3><a href="../talks/the-agent-drives-i-navigate/">The Agent Drives, I&nbsp;Navigate</a></h3>
+<p>How my agent fleet works, what it costs, and what the agents still do poorly.</p>
+</li>
+<li class="talk">
+<p class="meta">Chapter 3 · Priming the Pump</p>
+<h3><a href="../talks/priming-the-pump/">Priming the Pump</a></h3>
+<p>A conversation, not a perfect prompt: build just enough shared understanding before any code.</p>
+</li>
+<li class="talk">
+<p class="meta">Chapter 9 · Don't Manage More Agents</p>
+<h3><a href="../talks/ai-pair-rotation/">AI Pair Rotation</a></h3>
+<p>Your attention is a single CPU shared by several agents, until one hard problem leaves the others starving.</p>
+</li>
+</ul>
+</section>
+
+<section class="signup" id="signup" aria-labelledby="signup-h">
+<div>
+<p class="eyebrow">Follow the book</p>
+<h2 id="signup-h">Get new chapters as they're written</h2>
+<p class="section-note">Leave your email and I'll let you know when new chapters and articles are ready, and when the book is out. Nothing else.</p>
+<p class="section-note">Rather learn it hands-on? <a class="plain-link" href="../workshops/xp-in-a-box/" style="color:#F0A066">XP in a Box</a> is a half-day workshop on the same practices, and attendees get early access to chapters.</p>
+</div>
+<!-- Saves to the AlwaysBuilt project fullstackclouddeveloper-website, collection "signups" (schema.json at the site root), with workshop="book". The runtime adds spam protection. -->
+<form id="signup-form" action="signups" method="POST">
+<input type="hidden" name="workshop" value="book">
+<div class="row">
+<div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+</div>
+<label for="goal">What would you most like the book to answer? <span class="hint">Optional. For example: "How do I trust what the agent says is done?"</span></label>
+<textarea id="goal" name="goal"></textarea>
+<button class="btn primary lg" type="submit">Follow the book</button>
+<p class="fine">I'll only use your email to tell you about the book.</p>
+<div data-runtime-form-success style="display:none"><strong>Thanks, you're on the list.</strong> I'll email you when there's a new chapter to read.</div>
+</form>
+</section>
+
+</div>
+</main>
+
+<footer>
+<div class="inner">
+<p>© 2026 Joseph Cava · <a href="../">Home</a> · <a href="../talks/">All talks</a></p>
+<p><a href="https://www.linkedin.com/in/joseph-cava/" target="_blank" rel="noopener">LinkedIn</a></p>
+</div>
+</footer>
+
+<script src="../assets/theme.js"></script>
+<script>
+  // The AlwaysBuilt runtime submits the form. Count successful sign-ups in GoatCounter.
+  document.getElementById('signup-form').addEventListener('runtime:form-success', function () {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: 'book/signup-submit', title: 'Book sign-up submitted', event: true });
+    }
+  });
+</script>
+<script type="module" src="https://app.alwaysbuilt.com/js/runtime.v1.js"></script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
