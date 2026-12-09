@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Done and Right</title>
+<meta name="description" content="About a year ago I opened a pull request written 100% by AI. Every test passed and the demo worked. It was still wrong, and I couldn't tell.">
+<meta property="og:type" content="article">
+<meta name="author" content="Joseph Cava">
+<meta property="article:author" content="Joseph Cava">
+<meta property="article:published_time" content="2026-12-08T12:00:00-05:00">
+<meta property="og:title" content="Done and Right">
+<meta property="og:description" content="About a year ago I opened a pull request written 100% by AI. Every test passed and the demo worked. It was still wrong, and I couldn't tell.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/talks/done-and-right/">
+<meta property="og:image" content="https://fullstackclouddeveloper.com/talks/done-and-right/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Title card: Done and Right. A pull request that passed every test and was still wrong.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/talks/done-and-right/">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #F5F2EA;
+  --surface: #FBF9F4;
+  --surface-2: #EAE3D3;
+  --line: #DDD5C4;
+  --text: #1B2436;
+  --muted: #4A5263;
+  --accent: #E8833A;
+  --accent-text: #A4471A;
+  --go-bg: #FBE6D6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121A2B;
+    --surface: #1C2740;
+    --surface-2: #24314D;
+    --line: #2E3B57;
+    --text: #F2EEE4;
+    --muted: #B9C2D3;
+    --accent: #E8833A;
+    --accent-text: #F0A066;
+    --go-bg: #3A2A22;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121A2B;
+  --surface: #1C2740;
+  --surface-2: #24314D;
+  --line: #2E3B57;
+  --text: #F2EEE4;
+  --muted: #B9C2D3;
+  --accent: #E8833A;
+  --accent-text: #F0A066;
+  --go-bg: #3A2A22;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* ---------- layout ---------- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+@media (min-width: 1100px) { .wrap { grid-template-columns: 240px minmax(0, 720px); padding: 0 32px; justify-content: center; } }
+main { min-width: 0; padding-bottom: 96px; }
+
+/* ---------- hero ---------- */
+.hero { background: #121A2B; color: #F2EEE4; padding: 96px 0 72px; position: relative; }
+.hero .inner { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 1100px) { .hero .inner { padding: 0 32px; } }
+.hero .bar { width: 96px; height: 8px; background: var(--accent); margin-bottom: 40px; }
+.hero .eyebrow { color: #F0A066; }
+.hero h1 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: clamp(48px, 9vw, 112px); line-height: 1.0; letter-spacing: -0.02em; margin: 12px 0 20px; }
+.hero .sub { font-size: clamp(20px, 2.6vw, 28px); color: #D3D9E4; margin: 0; max-width: 760px; line-height: 1.4; }
+.byline { margin-top: 28px; font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.08em; color: #8C97AB; }
+
+.eyebrow { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-text); }
+
+.talk-links { margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font: 600 14px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.06em; }
+.talk-links a { color: #F0A066; text-decoration: none; border-bottom: 1px solid rgba(240,160,102,0.4); padding-bottom: 2px; }
+.talk-links a:hover { color: #F2EEE4; border-bottom-color: #F2EEE4; }
+@media print { .talk-links { display: none; } }
+
+/* ---------- toc ---------- */
+.toc { display: none; }
+@media (min-width: 1100px) {
+  .toc { display: block; position: sticky; top: 32px; align-self: start; padding-top: 64px; max-height: calc(100vh - 32px); overflow: auto; }
+}
+.toc ol { list-style: none; padding: 0; margin: 16px 0 0; }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 6px 0 6px 14px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.4; }
+.toc a:hover { color: var(--text); }
+.toc a.on { color: var(--text); border-left-color: var(--accent); font-weight: 600; }
+.toc-mobile { margin-top: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+@media (min-width: 1100px) { .toc-mobile { display: none; } }
+.toc-mobile summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
+.toc-mobile ol { margin: 12px 0 4px; padding-left: 20px; font-size: 16px; }
+.toc-mobile a { color: var(--text); text-decoration: none; }
+
+/* ---------- article typography ---------- */
+main h2 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -0.01em; margin: 80px 0 20px; padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+main h2:first-of-type { margin-top: 64px; }
+main p { margin: 0 0 20px; }
+main ul, main ol { margin: 0 0 22px; padding-left: 24px; }
+main li { margin-bottom: 10px; }
+main li::marker { color: var(--accent-text); font-weight: 600; }
+main strong { font-weight: 600; }
+a { color: var(--accent-text); }
+
+blockquote { margin: 28px 0; padding: 4px 0 4px 24px; border-left: 4px solid var(--accent); font-family: 'Space Grotesk', Arial, sans-serif; font-size: 22px; line-height: 1.4; font-weight: 500; }
+blockquote p { margin: 0; }
+
+.table-wrap { overflow-x: auto; margin: 28px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { background: var(--surface-2); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
+td:first-child { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 700; font-size: 18px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .table-wrap thead { display: none; }
+  .table-wrap tr { display: block; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .table-wrap tr:last-child { border-bottom: none; }
+  .table-wrap td { display: block; padding: 2px 0; border: none; }
+  .table-wrap td:first-child { margin-bottom: 6px; }
+  .table-wrap td[data-label]::before { content: attr(data-label); display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); margin-top: 6px; }
+}
+
+/* pump metaphor */
+.pump { margin: 28px 0; background: #E8833A; color: #121A2B; border-radius: 16px; padding: 28px 28px; }
+.pump p { margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: clamp(22px, 3vw, 28px); line-height: 1.3; font-weight: 600; }
+.pump .after { margin-top: 10px; font-family: 'Inter', Arial, sans-serif; font-size: 17px; font-weight: 500; line-height: 1.5; }
+
+/* principles */
+.principles { list-style: none; padding: 0; margin: 28px 0; counter-reset: p; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.principles li { counter-increment: p; position: relative; margin: 0; padding: 16px 20px 16px 64px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.principles li:last-child { border-bottom: none; }
+.principles li::before { content: counter(p); position: absolute; left: 22px; top: 14px; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 22px; font-weight: 700; color: var(--accent-text); }
+
+/* seven questions */
+.qs { list-style: none; padding: 0; margin: 28px 0; counter-reset: q; }
+.qs li { counter-increment: q; position: relative; margin: 0; padding: 14px 0 14px 52px; border-bottom: 1px solid var(--line); }
+.qs li::before { content: counter(q, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; color: var(--accent-text); }
+.qs .say { display: block; font-size: 19px; font-weight: 500; line-height: 1.45; }
+.qs .why { display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; color: var(--muted); }
+.qs li.go { background: var(--go-bg); border-bottom: none; border-radius: 12px; margin-top: 8px; padding-left: 64px; padding-right: 16px; }
+.qs li.go::before { left: 16px; }
+.qs li.go .say { font-weight: 600; }
+
+.callout { margin: 28px 0; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 24px; }
+.callout p:last-child { margin-bottom: 0; }
+.callout .eyebrow { display: block; margin-bottom: 8px; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 28px 0; }
+.steps li { counter-increment: s; position: relative; margin: 0; padding: 14px 0 14px 56px; border-bottom: 1px solid var(--line); font-size: 19px; font-weight: 500; }
+.steps li:last-child { border-bottom: none; }
+.steps li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; color: var(--accent-text); }
+
+/* closing */
+.closing { margin-top: 56px; background: #121A2B; color: #F2EEE4; border-radius: 18px; padding: 40px 32px; }
+.closing p { margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: clamp(22px, 3vw, 30px); line-height: 1.3; font-weight: 600; }
+.closing .after { margin-top: 14px; font-family: 'Inter', Arial, sans-serif; font-size: 17px; font-weight: 400; color: #B9C2D3; line-height: 1.6; }
+
+/* license footer */
+.license { border-top: 1px solid var(--line); padding: 28px 16px 48px; text-align: center; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.license p { margin: 0 auto; max-width: 720px; }
+.license .disclaimer { margin-bottom: 10px; font-style: italic; }
+
+/* theme toggle */
+.theme { position: absolute; right: 16px; top: 16px; z-index: 10; background: rgba(18,26,43,0.85); color: #F2EEE4; border: 1px solid #2E3B57; border-radius: 999px; padding: 6px 14px; font: 600 12px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.1em; cursor: pointer; }
+
+@media print {
+  .theme, .toc, .toc-mobile { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .hero { background: none; color: #000; padding: 0 0 24px; }
+  .hero .sub, .byline { color: #333; }
+  .wrap { display: block; }
+  main h2 { break-after: avoid; }
+  .table-wrap, .qs, .principles, .pump, blockquote { break-inside: avoid; }
+}
+main > .intro { margin-top: 64px; }
+.unused-chart { margin: 32px auto; max-width: 560px; }
+.chart img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.chart figcaption { color: var(--muted); font-size: 15px; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<div class="bar"></div>
+<div class="eyebrow">What the tests can't tell you</div>
+<h1>Done and Right</h1>
+<p class="sub">A pull request that passed every test and was still wrong.</p>
+<p class="talk-links"><a href="../">All talks</a><a href="../../">fullstackclouddeveloper.com</a></p>
+<p class="byline">Joseph Cava · Dec 8, 2026 · 4 min read</p>
+</div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc" aria-label="Contents">
+<div class="eyebrow">Contents</div>
+<ol id="toc-list">
+<li><a href="#experiment">The experiment</a></li>
+<li><a href="#review">The review</a></li>
+<li><a href="#tests">What the tests couldn't tell me</a></li>
+<li><a href="#now">What I do now</a></li>
+</ol>
+</nav>
+
+<main>
+
+<details class="toc-mobile">
+<summary>Contents</summary>
+<ol>
+<li><a href="#experiment">The experiment</a></li>
+<li><a href="#review">The review</a></li>
+<li><a href="#tests">What the tests couldn't tell me</a></li>
+<li><a href="#now">What I do now</a></li>
+</ol>
+</details>
+
+<div class="intro">
+<p>About a year ago I opened a pull request written 100% by AI. Every unit test passed. The demo worked. It was wrong.</p>
+
+<p>I'd been working AI-first for about a year, and in my own domain I could get a lot done quickly. So I volunteered as the guinea pig for an experiment: could that success carry over to an area I didn't know?</p>
+</div>
+
+<h2 id="experiment">The experiment</h2>
+
+<p>It started with a smaller epic. I got a moderate change approved and merged using 100% AI, but not without help. I had to ask the team a lot of questions, which I expected. I also had rework to do, because neither Claude Code nor I knew the data, its format, or how it was actually used. The team found that in review. I didn't know enough to know Claude had made incorrect assumptions.</p>
+
+<p>Then came the larger epic. The code came fast. Claude Code set up the whole environment on my machine for local testing. It wrote the tests, the test documentation and the coverage reports, and helped me make a video demonstration to present to the team with the pull request. I ran the process end to end and it worked.</p>
+
+<h2 id="review">The review</h2>
+
+<p>We went through the pull request in a team meeting: the code in detail, the test documentation, and a live demonstration of the working process. Then the team started finding things.</p>
+
+<ul>
+<li>It parsed the wrong format.</li>
+<li>It made architecture choices someone who knew the system wouldn't have made.</li>
+<li>When I pushed back, it wanted to keep the working code, even though the working code didn't meet the requirements.</li>
+<li>It was bad at picking dependencies without known vulnerabilities.</li>
+<li>And the pull request was bigger than the team was comfortable reviewing.</li>
+</ul>
+
+<p>After a lengthy discussion we had a path forward. The pull request carried over to the next sprint.</p>
+
+<h2 id="tests">What the tests couldn't tell me</h2>
+
+<p>The tests passed. The demo ran. Neither offered any consolation. Claude had made assumptions, and I had no idea they were wrong, because I didn't know the domain either. The team caught them in the walkthrough.</p>
+
+<p>My summary when I wrote it up, in January:</p>
+
+<blockquote><p>The coding part was successful; although, it was wrong and I did not know that because I lack domain knowledge.</p></blockquote>
+
+<p>Claude Code was good at discovering the code and teaching it to me, so I could learn how it worked. But it didn't know the domain either, so it couldn't teach me that. And without the domain, I couldn't guide it properly.</p>
+
+<p>Outside my domain, I could get a lot done quickly, but I didn't know if it was correct. That's the real problem with AI-written code. Speed was never the issue. Knowing what &ldquo;correct&rdquo; means is.</p>
+
+<h2 id="now">What I do now</h2>
+
+<ul>
+<li><strong>Prime the pump.</strong> Before any code, the agent asks its questions on the ticket, and someone who knows the domain answers them. The wrong assumptions come up in conversation, not in review. (More in <a href="../priming-the-pump/">Priming the Pump</a>.)</li>
+<li><strong>Done means verified.</strong> Not &ldquo;the tests pass&rdquo;, but every acceptance criterion shown working in the running system, with the evidence attached for a reviewer to check.</li>
+<li><strong>Keep it small.</strong> A pull request the team will actually read, not one they have to sit through.</li>
+</ul>
+
+<p>The agent still doesn't know your domain. Neither will you, sometimes. The fix isn't a smarter agent. It's getting the people who know into the conversation before the code exists.</p>
+
+<div class="closing">
+<p>Getting AI to &ldquo;done&rdquo; is easy. Done and right is still the missing link.</p>
+<p class="after">It's been my main focus ever since, and it still is. How the rest of my agent fleet works is in <a href="../the-agent-drives-i-navigate/" style="color:#F0A066">The Agent Drives, I&nbsp;Navigate</a>.</p>
+</div>
+
+</main>
+</div>
+
+<footer class="license">
+<p class="disclaimer">These are my own views and don't represent any employer.</p>
+<p>© 2026 Joseph Cava. This work is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. You may share and adapt it with credit.</p>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  document.getElementById('theme').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    if (!cur) cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc-list a'));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var heads = Array.prototype.slice.call(document.querySelectorAll('main h2[id]'));
+  if (!('IntersectionObserver' in window)) return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove('on'); });
+        var a = map[en.target.id]; if (a) a.classList.add('on');
+      }
+    });
+  }, { rootMargin: '0px 0px -75% 0px' });
+  heads.forEach(function (h) { obs.observe(h); });
+})();
+</script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
