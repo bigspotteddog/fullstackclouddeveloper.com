@@ -30,7 +30,11 @@
 /* Developer workshop page: same parts as the business-owner workshop, plus the agenda and XP table. */
 .btn { font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; letter-spacing: 0; font-size: 15px; }
 .btn.lg { font-size: 17px; padding: 15px 24px; }
-.hero .actions { margin-top: 32px; }
+.hero .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+.book { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.book .fine { margin: 0; color: #B9C2D3; }
+.form-intro { font-weight: 600; margin: 0 0 4px; }
+.form-intro + .fine { margin: 0 0 18px; }
 .hero .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 32px; padding-top: 20px; border-top: 1px solid #2E3B57; color: #B9C2D3; font-size: 16px; }
 .hero .facts b { color: #F2EEE4; font-weight: 600; }
 mark.todo { background: #FFE58A; color: #1B2436; padding: 0 4px; border-radius: 3px; }
@@ -114,7 +118,7 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 <p class="eyebrow">Hands-on · Half day · $249 early bird ($399 regular)</p>
 <h1>XP in a Box</h1>
 <p class="sub">Engineering with AI agents the way good teams already work. Pairing, test-first, small slices and retrospectives turn out to be how you get reliable work from an agent. In one afternoon you'll take a real ticket from conversation to a verified pull request, ready for your team to review.</p>
-<div class="actions"><a class="btn primary lg" href="#signup" data-goatcounter-click="workshops/xp/notify/hero" data-goatcounter-title="XP in a Box: get notified (hero)">Get notified</a></div>
+<div class="actions"><a class="btn primary lg" href="https://book.stripe.com/5kQfZ5cXI2FZ3Lf08k8IU02" data-goatcounter-click="workshops/xp/book/hero" data-goatcounter-title="XP in a Box: book a seat (hero)">Book your seat</a></div>
 <div class="facts">
 <div><b>When:</b> Thursday, January 14, 2027, 12:00–4:00 pm ET (9:00 am–1:00 pm PT)</div>
 <div><b>Where:</b> Live on Zoom</div>
@@ -268,9 +272,13 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 
 <section class="signup" id="signup" aria-labelledby="signup-h">
 <div>
-<p class="eyebrow">Get notified</p>
+<p class="eyebrow">Book your seat</p>
 <h2 id="signup-h">16 seats. $249 early bird.</h2>
-<p class="section-note">Tell me a little about where you are with AI agents and what you'd like to get out of the afternoon.</p>
+<p class="section-note">Book now through Stripe. Not ready yet, or want a session for your team? Leave your details and I'll keep you posted.</p>
+<div class="book">
+<a class="btn primary lg" href="https://book.stripe.com/5kQfZ5cXI2FZ3Lf08k8IU02" data-goatcounter-click="workshops/xp/book/signup" data-goatcounter-title="XP in a Box: book a seat (details)">Book your seat · $249</a>
+<p class="fine">Secure checkout by Stripe.</p>
+</div>
 <h3>What's included</h3>
 <ul class="check">
 <li>Four-hour live, hands-on workshop on Zoom with the author.</li>
@@ -286,15 +294,17 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 <h3>The details</h3>
 <ul class="check">
 <li>Thursday, January 14, 2027, 12:00–4:00 pm ET (9:00 am–1:00 pm PT).</li>
-<li>$249 early bird until January 1, then $399 a seat.</li>
+<li>$249 early bird through December 31, then $399 a seat.</li>
 <li>Full refund up to 48 hours before, less the card processing fee.</li>
 <li>Want it for your team? A private session for up to 16 people starts at $3,500.</li>
-<li>Sign up and you'll get an email with a link to save your seat, and the setup check.</li>
+<li>After you book, I'll email you the Zoom link and the setup check before the day.</li>
 </ul>
 </div>
 <!-- Saves to the AlwaysBuilt project fullstackclouddeveloper-website, collection "signups" (schema.json at the site root). The runtime adds spam protection. -->
 <form id="signup-form" action="signups" method="POST">
 <input type="hidden" name="workshop" value="xp-in-a-box">
+<p class="form-intro">Not ready to book?</p>
+<p class="fine">Tell me where you are with AI agents and I'll keep you posted about this and future sessions.</p>
 <div class="row">
 <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
 <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
@@ -319,9 +329,9 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 <select id="team" name="team">
 <option>Not right now</option><option>Maybe, tell me more</option><option>Yes, let's talk</option>
 </select>
-<button class="btn primary lg" type="submit">Notify me</button>
+<button class="btn lg" type="submit">Keep me posted</button>
 <p class="fine">I'll only use your details for this workshop and to follow up about it.</p>
-<div data-runtime-form-success style="display:none"><strong>Thanks, you're on the list.</strong> I'll email you a link to save your seat, with the setup check.</div>
+<div data-runtime-form-success style="display:none"><strong>Thanks, you're on the list.</strong> I'll keep you posted about this and future sessions.</div>
 </form>
 </section>
 
