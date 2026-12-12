@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../../favicon.ico" sizes="any">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<title>You're booked · XP in a Box · Joseph Cava</title>
+<meta name="description" content="Your seat at XP in a Box is booked. What happens next, and what to have ready before the day.">
+<meta name="author" content="Joseph Cava">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/workshops/xp-in-a-box/booked/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+<style>
+.btn { font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; letter-spacing: 0; font-size: 15px; }
+.btn.lg { font-size: 17px; padding: 15px 24px; }
+.hero .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 32px; padding-top: 20px; border-top: 1px solid #2E3B57; color: #B9C2D3; font-size: 16px; }
+.hero .facts b { color: #F2EEE4; font-weight: 600; }
+.steps { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 4px 20px; }
+@media (min-width: 760px) { .steps li { grid-template-columns: 130px 1fr; } }
+.steps .t { font: 600 14px/1.4 'JetBrains Mono', monospace; color: var(--accent-text); }
+.steps p { margin: 0; color: var(--muted); }
+.steps b { color: var(--text); }
+.bring { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 16px; padding: 28px; margin-top: 24px; }
+.bring ol { margin: 16px 0 0; padding-left: 22px; }
+.bring li { margin-bottom: 8px; }
+.bring p { margin: 0; }
+.fine { font-size: 15px; color: var(--muted); }
+footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<p class="crumbs"><a href="../../../">Joseph Cava</a> / <a href="../../">Workshops</a> / <a href="../">XP in a Box</a></p>
+<div class="bar"></div>
+<p class="eyebrow">Booking confirmed</p>
+<h1>You're in.</h1>
+<p class="sub">Thanks for booking XP in a Box. Your seat is held, and Stripe has emailed you a receipt. Here's what happens between now and the day.</p>
+<div class="facts">
+<div><b>When:</b> Thursday, January 14, 2027, 12:00–4:00 pm ET (9:00 am–1:00 pm PT)</div>
+<div><b>Where:</b> Live on Zoom</div>
+</div>
+</div>
+</header>
+
+<main>
+<div class="inner">
+
+<section aria-labelledby="next-h">
+<p class="eyebrow">What happens next</p>
+<h2 id="next-h">Three things, then the afternoon.</h2>
+<ol class="steps">
+<li><span class="t">Now</span><p><b>Check for Stripe's receipt.</b> It went to the email address you paid with. If it isn't there in a few minutes, look in spam.</p></li>
+<li><span class="t">By January 7</span><p><b>I'll email you the Zoom link and a short setup check</b> from hello@fullstackclouddeveloper.com. If you booked after January 7, it comes the same day.</p></li>
+<li><span class="t">January 14</span><p><b>Join the Zoom ten minutes early.</b> You'll get your own cloud machine with Claude Code ready, connect to it, and start the first ticket together.</p></li>
+</ol>
+</section>
+
+<section aria-labelledby="ready-h">
+<p class="eyebrow">Before the day</p>
+<h2 id="ready-h">Have these ready.</h2>
+<div class="bring">
+<p>Nothing to install on your laptop. You'll need:</p>
+<ol>
+<li><b>A laptop</b> that can open a terminal (Terminal on Mac or Linux, PowerShell on Windows).</li>
+<li><b>A GitHub account.</b> You'll make your own copy of the workshop repository to keep.</li>
+<li><b>A paid Claude plan.</b> The $20/month Pro plan is enough. Check you can sign in at claude.ai.</li>
+</ol>
+</div>
+<p class="fine">Can't make it after all? Reply to the receipt or email hello@fullstackclouddeveloper.com at least 48 hours before for a full refund, less Stripe's processing fee. After that, you can move to a later session or send a colleague in your place.</p>
+</section>
+
+<section aria-labelledby="meantime-h">
+<p class="eyebrow">In the meantime</p>
+<h2 id="meantime-h">A taste of the afternoon.</h2>
+<p>Why passing every test doesn't mean the work is done: <a href="../../../talks/done-and-right/" data-goatcounter-click="workshops/xp/booked/done-and-right" data-goatcounter-title="Booked page: Done and Right">read Done and Right</a>.</p>
+<p>Know someone who'd get as much out of it? <a href="../" data-goatcounter-click="workshops/xp/booked/back" data-goatcounter-title="Booked page: back to workshop">Send them the workshop page</a>. Seats are limited to 16.</p>
+<p>Questions before then? Email <a href="mailto:hello@fullstackclouddeveloper.com">hello@fullstackclouddeveloper.com</a>. I read every one.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+<div class="inner">
+<p>© 2026 Joseph Cava · Boise, Idaho · <a href="../../../">Home</a> · <a href="../">XP in a Box</a> · <a href="../../">All workshops</a></p>
+</div>
+</footer>
+
+<script src="../../../assets/theme.js"></script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
