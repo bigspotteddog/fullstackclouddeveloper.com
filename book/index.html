@@ -170,20 +170,20 @@ blockquote.letter { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 4px so
 <div>
 <p class="eyebrow">Follow the book</p>
 <h2 id="signup-h">Get new chapters as they're written</h2>
-<p class="section-note">Leave your email and I'll let you know when new chapters and articles are ready, and when the book is out. Nothing else.</p>
-<p class="section-note">Rather learn it hands-on? <a class="plain-link" href="../workshops/xp-in-a-box/" style="color:#F0A066">XP in a Box</a> is a half-day workshop on the same practices, and attendees get early access to chapters.</p>
+<p class="section-note">An email when a new chapter or article is ready, and when the book is out. Nothing else.</p>
 </div>
 <!-- Saves to the AlwaysBuilt project fullstackclouddeveloper-website, collection "signups" (schema.json at the site root), with workshop="book". The runtime adds spam protection. -->
 <form id="signup-form" action="signups" method="POST">
 <input type="hidden" name="workshop" value="book">
-<div class="row">
-<div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
-<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-</div>
-<label for="goal">What would you most like the book to answer? <span class="hint">Optional. For example: "How do I trust what the agent says is done?"</span></label>
-<textarea id="goal" name="goal"></textarea>
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+<label for="name">Your name <span class="hint" style="display:inline">(optional)</span></label>
+<input id="name" name="name" autocomplete="name">
+<label for="goal">What would you most like the book to answer? <span class="hint" style="display:inline">(optional)</span></label>
+<input id="goal" name="goal" placeholder="How do I trust what the agent says is done?">
 <button class="btn primary lg" type="submit">Follow the book</button>
 <p class="fine">I'll only use your email to tell you about the book.</p>
+<p class="fine">Rather learn it hands-on? <a href="../workshops/xp-in-a-box/">XP in a Box</a> is a half-day workshop on the same practices, and attendees get early access to chapters.</p>
 <div data-runtime-form-success style="display:none"><strong>Thanks, you're on the list.</strong> I'll email you when there's a new chapter to read.</div>
 </form>
 </section>
