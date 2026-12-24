@@ -219,10 +219,9 @@ main > .intro { margin-top: 64px; }
 <div class="eyebrow">Contents</div>
 <ol id="toc-list">
 <li><a href="#slices">Screens aren't slices</a></li>
-<li><a href="#real-thing">Iterate on the real thing</a></li>
-<li><a href="#questions">No one knows the questions up front</a></li>
-<li><a href="#humans">It was never true for humans either</a></li>
+<li><a href="#questions">The spec can't know the questions</a></li>
 <li><a href="#agents">What agents add</a></li>
+<li><a href="#real-thing">Iterate on the real thing</a></li>
 <li><a href="#priming">Priming the pump instead</a></li>
 <li><a href="#test">A test for any spec</a></li>
 </ol>
@@ -234,10 +233,9 @@ main > .intro { margin-top: 64px; }
 <summary>Contents</summary>
 <ol>
 <li><a href="#slices">Screens aren't slices</a></li>
-<li><a href="#real-thing">Iterate on the real thing</a></li>
-<li><a href="#questions">No one knows the questions up front</a></li>
-<li><a href="#humans">It was never true for humans either</a></li>
+<li><a href="#questions">The spec can't know the questions</a></li>
 <li><a href="#agents">What agents add</a></li>
+<li><a href="#real-thing">Iterate on the real thing</a></li>
 <li><a href="#priming">Priming the pump instead</a></li>
 <li><a href="#test">A test for any spec</a></li>
 </ol>
@@ -261,37 +259,31 @@ main > .intro { margin-top: 64px; }
 
 <p>Agents make this easy to miss, because they produce so much so fast. Volume looks like progress. The question isn't how much it built. It's how much of it works end to end.</p>
 
-<h2 id="real-thing">Iterate on the real thing</h2>
+<h2 id="questions">The spec can't know the questions</h2>
 
-<p>Spec artifacts get iterated too. Teams go through Figma screens and documents over and over again, without the code or the running system. Each round refines a picture.</p>
+<p>So why did so much of it miss? Because a spec given up front can't have all of the answers. It can't even know the questions yet.</p>
 
-<p>An agent that reads the code as it works can create the real screen instead, one that works with the running system. That's more correct, because it's built against what actually exists. And it's easy to change. When we discover that what we thought we wanted isn't actually what we wanted, we fix it.</p>
+<p>No one can know everything that's needed up front. Not the person writing the spec, and not the agent reading it. We generally know enough to get started. We just don't know enough to finish without learning along the way.</p>
 
-<p>I learned this long before AI. I would sit with business users and watch them use the software I had built. Often, neither of us knew what was missing until they actually tried to accomplish something with it. We could make the changes right there and try again.</p>
-
-<p>The iterating doesn't go away. It moves to working software, where what you learn is real.</p>
-
-<h2 id="questions">No one knows the questions up front</h2>
-
-<p>This isn't new with AI. A spec given up front can't have all of the answers. It can't even know the questions yet.</p>
-
-<p>The questions come from iterating: building a little, learning what the system actually needs, and adjusting. No one can know everything that's needed up front. Not the person writing the spec, and not the agent reading it. We generally know enough to get started. We just don't know enough to finish without learning along the way.</p>
-
-<h2 id="humans">It was never true for humans either</h2>
-
-<p>Large spec-driven projects rarely worked end to end when humans typed the code. They took a lot of work to get there.</p>
-
-<p>Whether a human or an agent is typing, the spec usually isn't correct for the end result. And as we learn more, it goes stale. That can be particularly problematic with agents: a later agent may read an outdated specification as an accurate description of what the system should do and build on it.</p>
+<p>That was true long before AI. Large spec-driven projects rarely worked end to end when humans typed the code either. Whether a human or an agent is typing, the spec usually isn't correct for the end result. And as we learn more, it goes stale. That can be particularly problematic with agents: a later agent may read an outdated specification as an accurate description of what the system should do and build on it.</p>
 
 <h2 id="agents">What agents add</h2>
 
 <p>Modern agents are quite capable of questioning requirements. The issue is how we frame their responsibilities.</p>
 
-<p>When I put an implementation decision into a specification, I've effectively told the agent that the decision has already been made. It may have had a better idea, but I've removed much of its reason to explore it.</p>
+<p>When I put an implementation decision into a specification, I've effectively told the agent that the decision has already been made. It may have had a better idea, but I've removed much of its reason to explore it. A spec that unnecessarily prescribes screens, tables, endpoints or libraries can lock in someone's first guess as the implementation.</p>
 
-<p>A spec that unnecessarily prescribes screens, tables, endpoints or libraries can turn someone's first idea into the implementation.</p>
+<p>And tests generated from the spec check the spec, mistakes included. Every test can pass while the software still fails to solve the actual business problem. The tests may establish that we implemented the specification correctly without establishing that we specified the right thing. That isn't an argument against tests. Once we've agreed on a thin slice, its acceptance criteria become executable tests, written first, and they ratchet in what we just learned so it can't quietly slip back. The problem is tests generated from a spec before anyone has learned anything.</p>
 
-<p>And tests generated from the spec check the spec, mistakes included. Every test can pass while the software still fails to solve the actual business problem. The tests may establish that we implemented the specification correctly without establishing that we specified the right thing.</p>
+<h2 id="real-thing">Iterate on the real thing</h2>
+
+<p>The questions come from iterating: building a little, learning what the system actually needs, and adjusting. Spec artifacts get iterated too. Teams go through Figma screens and documents over and over again, without the code or the running system. Each round refines a picture.</p>
+
+<p>An agent that reads the existing code first, and checks its work against the running system, can create the real screen instead. That's more correct, because it's built against what actually exists. And it's easy to change. When we discover that what we thought we wanted isn't actually what we wanted, we fix it.</p>
+
+<p>I learned this long before AI. I would sit with business users and watch them use the software I had built. Often, neither of us knew what was missing until they actually tried to accomplish something with it. We could make the changes right there and try again.</p>
+
+<p>The iterating doesn't go away. It moves to working software, where what you learn is real.</p>
 
 <h2 id="priming">Priming the pump instead</h2>
 
@@ -323,7 +315,7 @@ main > .intro { margin-top: 64px; }
 <li><strong>A guess about how to build it:</strong> turn it into a question for the conversation.</li>
 </ul>
 
-<p>Specs have their place: contracts between teams, public APIs, regulated work, anything where the implementation really is the requirement. Even then, they're a starting point for questions, not a substitute for them.</p>
+<p>Specs have their place: contracts between teams, public APIs, regulated work, anything where the implementation really is the requirement. The same goes for data migrations, schema invariants and auth boundaries, where a wrong guess is expensive to undo and can reach far beyond one slice. Write those down before the agent starts. Even then, they're a starting point for questions, not a substitute for them.</p>
 
 <div class="closing">
 <p>A spec records what you believed before you started. Iteration finds out what&rsquo;s true.</p>
