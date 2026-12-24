@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>The Spec Can&#x27;t Know the Questions</title>
+<meta name="description" content="A large spec-driven project produced an entire UI without understanding the backend. It didn&#x27;t work. No one can know everything that&#x27;s needed up front; I start with a conversation, and build working slices against the running system.">
+<meta property="og:type" content="article">
+<meta name="author" content="Joseph Cava">
+<meta property="article:author" content="Joseph Cava">
+<meta property="article:published_time" content="2026-12-23T12:00:00-05:00">
+<meta property="og:title" content="The Spec Can&#x27;t Know the Questions">
+<meta property="og:description" content="A large spec-driven project produced an entire UI without understanding the backend. It didn&#x27;t work. No one can know everything that&#x27;s needed up front; I start with a conversation, and build working slices against the running system.">
+<meta property="og:url" content="https://fullstackclouddeveloper.com/talks/the-spec-cant-know-the-questions/">
+<meta property="og:image" content="https://fullstackclouddeveloper.com/talks/the-spec-cant-know-the-questions/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Title card: The Spec Can't Know the Questions. A spec records what you believed before you started; iteration finds out what's true.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fullstackclouddeveloper.com/talks/the-spec-cant-know-the-questions/">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #F5F2EA;
+  --surface: #FBF9F4;
+  --surface-2: #EAE3D3;
+  --line: #DDD5C4;
+  --text: #1B2436;
+  --muted: #4A5263;
+  --accent: #E8833A;
+  --accent-text: #A4471A;
+  --go-bg: #FBE6D6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121A2B;
+    --surface: #1C2740;
+    --surface-2: #24314D;
+    --line: #2E3B57;
+    --text: #F2EEE4;
+    --muted: #B9C2D3;
+    --accent: #E8833A;
+    --accent-text: #F0A066;
+    --go-bg: #3A2A22;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121A2B;
+  --surface: #1C2740;
+  --surface-2: #24314D;
+  --line: #2E3B57;
+  --text: #F2EEE4;
+  --muted: #B9C2D3;
+  --accent: #E8833A;
+  --accent-text: #F0A066;
+  --go-bg: #3A2A22;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* ---------- layout ---------- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+@media (min-width: 1100px) { .wrap { grid-template-columns: 240px minmax(0, 720px); padding: 0 32px; justify-content: center; } }
+main { min-width: 0; padding-bottom: 96px; }
+
+/* ---------- hero ---------- */
+.hero { background: #121A2B; color: #F2EEE4; padding: 96px 0 72px; position: relative; }
+.hero .inner { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 1100px) { .hero .inner { padding: 0 32px; } }
+.hero .bar { width: 96px; height: 8px; background: var(--accent); margin-bottom: 40px; }
+.hero .eyebrow { color: #F0A066; }
+.hero h1 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: clamp(48px, 9vw, 112px); line-height: 1.0; letter-spacing: -0.02em; margin: 12px 0 20px; }
+.hero .sub { font-size: clamp(20px, 2.6vw, 28px); color: #D3D9E4; margin: 0; max-width: 760px; line-height: 1.4; }
+.byline { margin-top: 28px; font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.08em; color: #8C97AB; }
+
+.eyebrow { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-text); }
+
+.talk-links { margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font: 600 14px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.06em; }
+.talk-links a { color: #F0A066; text-decoration: none; border-bottom: 1px solid rgba(240,160,102,0.4); padding-bottom: 2px; }
+.talk-links a:hover { color: #F2EEE4; border-bottom-color: #F2EEE4; }
+@media print { .talk-links { display: none; } }
+
+/* ---------- toc ---------- */
+.toc { display: none; }
+@media (min-width: 1100px) {
+  .toc { display: block; position: sticky; top: 32px; align-self: start; padding-top: 64px; max-height: calc(100vh - 32px); overflow: auto; }
+}
+.toc ol { list-style: none; padding: 0; margin: 16px 0 0; }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 6px 0 6px 14px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.4; }
+.toc a:hover { color: var(--text); }
+.toc a.on { color: var(--text); border-left-color: var(--accent); font-weight: 600; }
+.toc-mobile { margin-top: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+@media (min-width: 1100px) { .toc-mobile { display: none; } }
+.toc-mobile summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
+.toc-mobile ol { margin: 12px 0 4px; padding-left: 20px; font-size: 16px; }
+.toc-mobile a { color: var(--text); text-decoration: none; }
+
+/* ---------- article typography ---------- */
+main h2 { font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -0.01em; margin: 80px 0 20px; padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+main h2:first-of-type { margin-top: 64px; }
+main p { margin: 0 0 20px; }
+main ul, main ol { margin: 0 0 22px; padding-left: 24px; }
+main li { margin-bottom: 10px; }
+main li::marker { color: var(--accent-text); font-weight: 600; }
+main strong { font-weight: 600; }
+a { color: var(--accent-text); }
+
+blockquote { margin: 28px 0; padding: 4px 0 4px 24px; border-left: 4px solid var(--accent); font-family: 'Space Grotesk', Arial, sans-serif; font-size: 22px; line-height: 1.4; font-weight: 500; }
+blockquote p { margin: 0; }
+
+.table-wrap { overflow-x: auto; margin: 28px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { background: var(--surface-2); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
+td:first-child { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 700; font-size: 18px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .table-wrap thead { display: none; }
+  .table-wrap tr { display: block; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .table-wrap tr:last-child { border-bottom: none; }
+  .table-wrap td { display: block; padding: 2px 0; border: none; }
+  .table-wrap td:first-child { margin-bottom: 6px; }
+  .table-wrap td[data-label]::before { content: attr(data-label); display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); margin-top: 6px; }
+}
+
+/* pump metaphor */
+.pump { margin: 28px 0; background: #E8833A; color: #121A2B; border-radius: 16px; padding: 28px 28px; }
+.pump p { margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: clamp(22px, 3vw, 28px); line-height: 1.3; font-weight: 600; }
+.pump .after { margin-top: 10px; font-family: 'Inter', Arial, sans-serif; font-size: 17px; font-weight: 500; line-height: 1.5; }
+
+/* principles */
+.principles { list-style: none; padding: 0; margin: 28px 0; counter-reset: p; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.principles li { counter-increment: p; position: relative; margin: 0; padding: 16px 20px 16px 64px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.principles li:last-child { border-bottom: none; }
+.principles li::before { content: counter(p); position: absolute; left: 22px; top: 14px; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 22px; font-weight: 700; color: var(--accent-text); }
+
+/* seven questions */
+.qs { list-style: none; padding: 0; margin: 28px 0; counter-reset: q; }
+.qs li { counter-increment: q; position: relative; margin: 0; padding: 14px 0 14px 52px; border-bottom: 1px solid var(--line); }
+.qs li::before { content: counter(q, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; color: var(--accent-text); }
+.qs .say { display: block; font-size: 19px; font-weight: 500; line-height: 1.45; }
+.qs .why { display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; color: var(--muted); }
+.qs li.go { background: var(--go-bg); border-bottom: none; border-radius: 12px; margin-top: 8px; padding-left: 64px; padding-right: 16px; }
+.qs li.go::before { left: 16px; }
+.qs li.go .say { font-weight: 600; }
+
+.callout { margin: 28px 0; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 24px; }
+.callout p:last-child { margin-bottom: 0; }
+.callout .eyebrow { display: block; margin-bottom: 8px; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 28px 0; }
+.steps li { counter-increment: s; position: relative; margin: 0; padding: 14px 0 14px 56px; border-bottom: 1px solid var(--line); font-size: 19px; font-weight: 500; }
+.steps li:last-child { border-bottom: none; }
+.steps li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; color: var(--accent-text); }
+
+/* closing */
+.closing { margin-top: 56px; background: #121A2B; color: #F2EEE4; border-radius: 18px; padding: 40px 32px; }
+.closing p { margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: clamp(22px, 3vw, 30px); line-height: 1.3; font-weight: 600; }
+.closing .after { margin-top: 14px; font-family: 'Inter', Arial, sans-serif; font-size: 17px; font-weight: 400; color: #B9C2D3; line-height: 1.6; }
+
+/* license footer */
+.license { border-top: 1px solid var(--line); padding: 28px 16px 48px; text-align: center; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.license p { margin: 0 auto; max-width: 720px; }
+.license .disclaimer { margin-bottom: 10px; font-style: italic; }
+
+/* theme toggle */
+.theme { position: absolute; right: 16px; top: 16px; z-index: 10; background: rgba(18,26,43,0.85); color: #F2EEE4; border: 1px solid #2E3B57; border-radius: 999px; padding: 6px 14px; font: 600 12px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.1em; cursor: pointer; }
+
+@media print {
+  .theme, .toc, .toc-mobile { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .hero { background: none; color: #000; padding: 0 0 24px; }
+  .hero .sub, .byline { color: #333; }
+  .wrap { display: block; }
+  main h2 { break-after: avoid; }
+  .table-wrap, .qs, .principles, .pump, blockquote { break-inside: avoid; }
+}
+main > .intro { margin-top: 64px; }
+.unused-chart { margin: 32px auto; max-width: 560px; }
+.chart img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.chart figcaption { color: var(--muted); font-size: 15px; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+
+<header class="hero">
+<div class="inner">
+<div class="bar"></div>
+<div class="eyebrow">Discovery before design</div>
+<h1>The Spec Can&rsquo;t Know the Questions</h1>
+<p class="sub">Why I start with a conversation, not a big up-front spec, whether a human or an agent is typing.</p>
+<p class="talk-links"><a href="../">All talks</a><a href="../../">fullstackclouddeveloper.com</a></p>
+<p class="byline">Joseph Cava · Dec 23, 2026 · 4 min read</p>
+</div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc" aria-label="Contents">
+<div class="eyebrow">Contents</div>
+<ol id="toc-list">
+<li><a href="#slices">Screens aren't slices</a></li>
+<li><a href="#real-thing">Iterate on the real thing</a></li>
+<li><a href="#questions">No one knows the questions up front</a></li>
+<li><a href="#humans">It was never true for humans either</a></li>
+<li><a href="#agents">What agents add</a></li>
+<li><a href="#priming">Priming the pump instead</a></li>
+<li><a href="#test">A test for any spec</a></li>
+</ol>
+</nav>
+
+<main>
+
+<details class="toc-mobile">
+<summary>Contents</summary>
+<ol>
+<li><a href="#slices">Screens aren't slices</a></li>
+<li><a href="#real-thing">Iterate on the real thing</a></li>
+<li><a href="#questions">No one knows the questions up front</a></li>
+<li><a href="#humans">It was never true for humans either</a></li>
+<li><a href="#agents">What agents add</a></li>
+<li><a href="#priming">Priming the pump instead</a></li>
+<li><a href="#test">A test for any spec</a></li>
+</ol>
+</details>
+
+<div class="intro">
+<p>A large spec-driven project I saw produced an entire UI. Screen after screen, generated from the spec, without an understanding of the backend behind it.</p>
+
+<p>It looked impressive. &ldquo;Look at what it did! Isn't that great!&rdquo;</p>
+
+<p>It didn't work. What it did create was a lot of backlog and, to me, a throwaway application.</p>
+</div>
+
+<h2 id="slices">Screens aren't slices</h2>
+
+<p>Just because an agent can create a ton of code and screens doesn't mean the slices actually work.</p>
+
+<p>A slice works when it goes all the way through: the screen, the request, the logic behind it, the data, and back. A screen with nothing real behind it is a picture of a feature. Generating a hundred of them is a hundred pictures, plus the backlog to make each one real.</p>
+
+<p>Agents make this easy to miss, because they produce so much so fast. Volume looks like progress. The question isn't how much it built. It's how much of it works end to end.</p>
+
+<h2 id="real-thing">Iterate on the real thing</h2>
+
+<p>Spec artifacts get iterated too. Teams go through Figma screens and documents over and over again, without the code or the running system. Each round refines a picture.</p>
+
+<p>An agent that reads the code as it works can create the real screen instead, one that works with the running system. That's more correct, because it's built against what actually exists. And it's easy to change. When we discover that what we thought we wanted isn't actually what we wanted, we fix it.</p>
+
+<p>I learned this long before AI. I would sit with business users and watch them use the software I had built. Often, neither of us knew what was missing until they actually tried to accomplish something with it. We could make the changes right there and try again.</p>
+
+<p>The iterating doesn't go away. It moves to working software, where what you learn is real.</p>
+
+<h2 id="questions">No one knows the questions up front</h2>
+
+<p>This isn't new with AI. A spec given up front can't have all of the answers. It can't even know the questions yet.</p>
+
+<p>The questions come from iterating: building a little, learning what the system actually needs, and adjusting. No one can know everything that's needed up front. Not the person writing the spec, and not the agent reading it. We generally know enough to get started. We just don't know enough to finish without learning along the way.</p>
+
+<h2 id="humans">It was never true for humans either</h2>
+
+<p>Large spec-driven projects rarely worked end to end when humans typed the code. They took a lot of work to get there.</p>
+
+<p>Whether a human or an agent is typing, the spec usually isn't correct for the end result. And as we learn more, it goes stale. That can be particularly problematic with agents: a later agent may read an outdated specification as an accurate description of what the system should do and build on it.</p>
+
+<h2 id="agents">What agents add</h2>
+
+<p>Modern agents are quite capable of questioning requirements. The issue is how we frame their responsibilities.</p>
+
+<p>When I put an implementation decision into a specification, I've effectively told the agent that the decision has already been made. It may have had a better idea, but I've removed much of its reason to explore it.</p>
+
+<p>A spec that unnecessarily prescribes screens, tables, endpoints or libraries can turn someone's first idea into the implementation.</p>
+
+<p>And tests generated from the spec check the spec, mistakes included. Every test can pass while the software still fails to solve the actual business problem. The tests may establish that we implemented the specification correctly without establishing that we specified the right thing.</p>
+
+<h2 id="priming">Priming the pump instead</h2>
+
+<p>That's why I prime the pump. I start with a conversation, the way I would with another engineer:</p>
+
+<ol class="steps">
+<li>The agent reads the code first, so we talk about the system that exists, not the one we imagine.</li>
+<li>We talk through the gap and the constraints.</li>
+<li>The agent asks questions.</li>
+<li>The target gets clearer with each round.</li>
+<li>Then we build one thin slice that works end to end, verify it against the running system, and learn from it before the next one.</li>
+</ol>
+
+<p>The conversation isn't just a way for me to communicate what I know to the agent. The agent frequently identifies things I hadn't considered and proposes approaches I wouldn't have thought of. My understanding evolves alongside its understanding. If I had written a comprehensive specification before that conversation, much of what we discovered together wouldn't have influenced the original design.</p>
+
+<p>Planning still happens. What differs is who plans, when, and how much. For larger work, the conversation ends in tickets or a document. But that comes after enough discovery to get started. It records what the system must do and why, and leaves how to build it to the code and the review.</p>
+
+<h2 id="test">A test for any spec</h2>
+
+<p>If you're handed a spec, or you're about to write one, read it line by line and ask what each line is:</p>
+
+<ul>
+<li><strong>A requirement:</strong> what the system must do. Keep it.</li>
+<li><strong>A constraint:</strong> something that really is fixed, like an existing service you must use. Keep it.</li>
+<li><strong>A guess about how to build it:</strong> turn it into a question for the conversation.</li>
+</ul>
+
+<p>Specs have their place: contracts between teams, public APIs, regulated work, anything where the implementation really is the requirement. Even then, they're a starting point for questions, not a substitute for them.</p>
+
+<div class="closing">
+<p>A spec records what you believed before you started. Iteration finds out what&rsquo;s true.</p>
+<p class="after">How I start with a conversation instead: <a href="../priming-the-pump/" style="color:#F0A066">Priming the Pump</a>. What passing tests can miss: <a href="../done-and-right/" style="color:#F0A066">Done and Right</a>. Why the running system matters: <a href="../reproduce-it-first/" style="color:#F0A066">Reproduce It First</a>.</p>
+</div>
+
+<aside class="book-note" style="margin-top:56px;padding:20px 24px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;background:var(--surface);">
+<p style="margin:0;">This article is part of <em>The Agent Drives; I&nbsp;Navigate</em>, a book I'm writing about working with AI agents the way good engineering teams already work. <a href="../../book/#signup" data-goatcounter-click="book/follow/the-spec-cant-know-the-questions" data-goatcounter-title="Book: follow it (the-spec-cant-know-the-questions)">Follow the book as it's written</a>.</p>
+</aside>
+
+</main>
+</div>
+
+<footer class="license">
+<p class="disclaimer">These are my own views and don't represent any employer.</p>
+<p>© 2026 Joseph Cava. This work is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. You may share and adapt it with credit. Questions or feedback: <a href="mailto:hello@fullstackclouddeveloper.com">hello@fullstackclouddeveloper.com</a></p>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  document.getElementById('theme').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    if (!cur) cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc-list a'));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var heads = Array.prototype.slice.call(document.querySelectorAll('main h2[id]'));
+  if (!('IntersectionObserver' in window)) return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove('on'); });
+        var a = map[en.target.id]; if (a) a.classList.add('on');
+      }
+    });
+  }, { rootMargin: '0px 0px -75% 0px' });
+  heads.forEach(function (h) { obs.observe(h); });
+})();
+</script>
+<script data-goatcounter="https://fullstackclouddeveloper.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
