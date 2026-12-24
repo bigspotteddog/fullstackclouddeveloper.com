@@ -295,15 +295,19 @@ main > .intro { margin-top: 64px; }
 
 <h2 id="priming">Priming the pump instead</h2>
 
-<p>I experimented with specs and detailed prompts, and I was never as happy with the results as I was with short, naive prompts. That's why I work this way now. I start with a conversation, the way I would with another engineer:</p>
+<p>I experimented with specs and detailed prompts, and I was never as happy with the results as I was with short, naive prompts. That's why I work this way now. I start with a conversation, the way I would with another engineer. These are the questions from <a href="../priming-the-pump/">Priming the Pump</a>. The details are illustrative, but the shape is real:</p>
 
-<ol class="steps">
-<li>The agent reads the code first, so we talk about the system that exists, not the one we imagine.</li>
-<li>We talk through the gap and the constraints.</li>
-<li>The agent asks questions.</li>
-<li>The target gets clearer with each round.</li>
-<li>Then we build one thin slice that works end to end, verify it against the running system, and learn from it before the next one.</li>
+<ol class="qs">
+<li><span class="say">“What is this project?”</span><span class="why">Get oriented.</span></li>
+<li><span class="say">“How do scans get into the system?”</span><span class="why">Trace the path that matters.</span></li>
+<li><span class="say">“Does that include zip files?”</span><span class="why">Probe the gap.</span></li>
+<li><span class="say">“What needs to happen to make it include zip files?”</span><span class="why">Let the agent find the work.</span></li>
+<li><span class="say">“What’s the best way to receive those if the files are large?”</span><span class="why">Bring in a constraint.</span></li>
+<li><span class="say">“What needs to change in the scanner project to do that?”</span><span class="why">Narrow to the target.</span></li>
+<li class="go"><span class="say">“Go ahead and make those changes to the scanner, and test them end to end.”</span><span class="why">Go, with a named target.</span></li>
 </ol>
+
+<p>None of these questions is clever, and none of them prescribes an implementation. Each answer sets up the next question, and by the time I say go, the agent has read the code itself. Then it builds one thin slice that works end to end, verifies it against the running system, and we learn from it before the next one.</p>
 
 <p>The conversation isn't just a way for me to communicate what I know to the agent. The agent frequently identifies things I hadn't considered and proposes approaches I wouldn't have thought of. My understanding evolves alongside its understanding. If I had written a comprehensive specification before that conversation, much of what we discovered together wouldn't have influenced the original design.</p>
 
